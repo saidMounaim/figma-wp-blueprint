@@ -1,168 +1,97 @@
 ---
 name: status
-description: Show read-only build-plan progress, active steps, git state, drift warnings, and the next action. Use for /status, what is in progress, what comes next, or resuming after a break or context clear.
+description: Show where the project stands and what to run next, and check that the setup is healthy - build-plan progress, active steps, findings, git state, configuration, installed skills, and planning files. Use for /status, what comes next, resuming after a break, setup problems, or when something feels wrong.
 disable-model-invocation: true
 ---
 
-# status - where the project stands right now
+# status - where you are, what is next, what is broken
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-Where this sits in the workflow:
+Read-only. It answers two questions from files and git, never from chat memory:
+*where am I?* and *is the setup healthy?* A fresh session can run it and know as
+much as the last one did.
 
-    any time  ->  [status]  ->  reads build-plan + current-feature + git
-                  (read-only)   prints a short "you are here"
+## Always check
 
-This skill answers one question: *where am I?* It reads the files that already
-track progress and prints a short orientation. It is the fast way back in after a
-break, a context clear, or a day away. It never changes anything: no edits, no
-commits, no installs, no builds, no branch changes.
+Read these and distill them. Do not paste file contents.
 
-Progress in this workflow lives in files, not the chat, so everything this skill
-reports comes from disk and git. That is the point: a fresh session can run
-`/status` and know exactly as much as the last one did.
+1. **Files** - `AGENTS.md`, `blueprint/config.json`, `blueprint/project-plan.md`,
+   `blueprint/build-plan.md`, `blueprint/context/` (`coding-standards.md`,
+   `ai-interaction.md`, `current-feature.md`, `project-overview.md`), and at least one
+   skills folder (`.claude/skills/` for Claude Code, `.agents/skills/` for Codex).
+   Files that are git-ignored but present are fine.
+2. **Configuration** - a missing file means defaults: `acf-pro`, `css`, and the values
+   in `../implement/reference/gates.md`. Invalid JSON, an unknown key, or an
+   unsupported value is a blocker, because the other skills must not guess. These
+   retired keys from version 1 are allowed and can be deleted:
+   `review`, `git.rollbackBranchPrefix`, `qualityGates.regular.independentReview`.
+3. **Setup** - `<theme-slug>` still in `coding-standards.md` means `/onboard` has not
+   finished. `blueprint/design/design-system.md` missing means `/figma <url>` has not run.
+4. **Build plan** - checked and unchecked leaf items, and the next unchecked one.
+5. **Overview** - missing, stale, or current, using the fingerprint check in
+   `../feature/reference/overview.md`. Stale is information, not a problem:
+   `/feature` refreshes it.
+6. **Current work** - `current-feature.md` is the empty stub, or a spec: its type, name,
+   status, checked steps, and first unchecked step.
+7. **Findings** - open and fixed counts from `blueprint/context/findings.md`. Name every
+   P0 or P1 that is `open` or `fixed`; those block `/complete`. No file means none.
+8. **Git** - branch, changed-file count, last commit, ahead of upstream or not.
 
-For setup problems, missing files, placeholder plans, adapter drift, or questions
-about whether the Blueprint is installed correctly, run `/doctor` instead.
+Flag drift: an active spec on the default branch, a branch that does not match the
+spec's `**Branch:**`, theme changes with no active spec, all steps checked but not
+completed, or an archive in `blueprint/history/` for a spec that is still active
+(an interrupted `/complete`; run it again).
 
-## Input
+## Check when setup is incomplete or the user reports a problem
 
-None. `/status` takes no argument.
-
-## What it reads
-
-Gather these, then summarize. Don't dump file contents; report the distilled
-state.
-
-1. **Project configuration** - read `blueprint/config.json` when present. Report
-   `project settings`, `built-in defaults`, or `invalid, using defaults`. A
-   missing file is healthy and means defaults. Invalid JSON, schema versions,
-   keys, values, non-file paths, or symbolic links are a warning and make
-   `/doctor` the next action before any mutating workflow command. Report `stack`
-   (missing means `acf-pro` and `css`) and the
-   effective regular audit, independent-review, check, and
-   try-guide policies, plus `review.independentExecution`. Explain that
-   independent review defaults to `when-sensitive` and
-   execution defaults to `automatic`, which uses an isolated reviewer only when
-   the current adapter supports it. Audit and check default to `manual`; try
-   guide defaults to `when-testable`.
-   Before recommending `/overview`, check whether
-   `blueprint/context/coding-standards.md` still contains the `<theme-slug>`
-   placeholder. When it does, onboarding is incomplete and `/onboard` is the
-   next action. When `blueprint/design/design-system.md` is missing, `/figma
-   <url>` comes before `/overview`.
-2. **Build plan** - `blueprint/build-plan.md`. Count checked vs unchecked leaf
-   items. Name the next unchecked leaf, the same target `/feature` would pick,
-   and note if a parent item was split into sub-items (`4a`, `4b`, ...).
-3. **Current work** - `blueprint/context/current-feature.md`. Is something in
-   progress, or is it the reset stub? If a feature, fix, or rollback spec is
-   present, report its type and name, which build steps are checked, and the
-   first unchecked step where `/implement` resumes.
-4. **Findings** - `blueprint/context/findings.md`. Count findings by status and
-   report open and fixed counts next to build-plan progress. Call out any P0 or
-   P1 still `open` or `fixed` by ID, since those block `/complete`. A missing
-   file means no findings.
-5. **Independent review** - `blueprint/context/review.md`. Report none, pending,
-   changes-requested, passed, malformed, or stale. For an active record, name
-   the requested or actual reviewer adapter and model. A selected or explicitly
-   initiated independent review blocks `/complete` until a passing receipt
-   matches the exact current checkpoint and spec.
-6. **Overview freshness** - if `blueprint/context/project-overview.md` is missing
-   or has no `blueprint:source-hash`, mention that `/overview` should run before
-   new feature work. Otherwise use `/overview`'s hash contract: exact project-plan
-   bytes, one zero byte, then build-plan bytes with line-start `- [x]` and
-   `- [X]` markers normalized to `- [ ]`. Treat a matching legacy exact-byte hash
-   as current for backward compatibility. Recommend `/overview` only when the
-   recorded hash matches neither value. Do not use filesystem timestamps;
-   `/complete` legitimately makes `build-plan.md` newer when it checks off work.
-7. **Git** - current branch, whether the working tree is clean or has uncommitted
-   changes, roughly how many files changed, last commit subject, and whether the
-   branch is ahead of its remote. If the directory is not a git repo, say so and
-   skip this part rather than failing.
-8. **Progress drift** - flag active spec on `main`, a spec in progress but no
-   branch matching the configured feature, fix, or rollback prefix, all spec steps checked but
-   not completed, or disagreement between `build-plan.md` and
-   `current-feature.md`. With `git.landing: "pull-request"`, an active feature
-   may differ from the next unchecked item because parallel branches can be
-   active. A rollback legitimately targets a checked build-plan item until
-   `/complete` unchecks it, so do not compare it to the next unchecked feature.
-9. **Dashboard activity** - read `blueprint/.state/run.json` when it exists.
-   Report the command, mode, status, progress, boundary, and safe resume command.
-   A missing file simply means no activity has been recorded. Invalid activity
-   state is a warning, not a blocker for the underlying workflow; point to
-   `/doctor` to inspect and offer the approved generated-state reset.
-
-Before choosing the next action, use the read-only candidate screen in the
-installed Complete skill (`../complete/reference/completion-recovery.md`). Inspect
-branch, working-tree changes, live state, relevant archives, and matching local
-work refs. Route a completion candidate to `/complete` for full phase proof; do
-not write Git objects or claim recovery has been verified from Status. On a clean
-local default branch with consistent live state and no matching work ref or
-pending completion evidence, the archive is settled history. Continue normal
-routing without requiring historical transient objects lost in a clone or prune.
-A reset stub alone does not establish this state. Actual candidates with missing
-or conflicting evidence need identification/repair before new work.
+- Figma token: `node .claude/skills/figma/scripts/figma.mjs check`. `.env` must be in
+  `.gitignore`.
+- PHP CLI: `php -v`. npm: `npm -v`, only with `tailwind`.
+- The fields plugin folder matches `stack.fields`. ACF Pro and Secure Custom Fields
+  must not both be active.
+- The theme matches the stack: no `inc/acf.php` with `native`, and
+  `assets/css/src/theme.css` exists with `tailwind` once the theme foundation is built.
+- `AGENTS.md` has a Commands section with the real local URL and a `Verify` command.
+- The local URL loads, and recent entries in `wp-content/debug.log`.
+- Browser automation is available for `/pixel-check` and `/check`.
+- `CLAUDE.md` imports only `AGENTS.md`. Other direct imports load files into every
+  session for nothing; name the lines to remove.
+- `AGENTS.md` still lists commands with no skill folder: it is from an older version.
+  Point to "Updating an existing project" in the figma-wp-blueprint README.
 
 ## Output
 
-A short, scannable summary, not a wall of text. Aim for something like:
+A short summary, then one next action. Leave out lines with nothing to say:
 
-    Status: Building feature 4 - PDF export
-    Config: Project settings.
-    Review execution: automatic.
-    Gates: audit manual, independent review when-sensitive, check when-behavioral, try guide when-testable.
-    Plans: Overview current. Build plan 3 of 9 complete.
-    Current work: Step 2 of 3 done. Next step: Download PDF button.
-    Activity: /implement ready, 3/3 build steps, reviewed boundary.
-    Findings: 1 open P2 (F-04), 1 fixed P1 awaiting re-review (F-02).
-    Review: pending for Claude Code with the selected model.
-    Git: branch feature/pdf-export, 3 uncommitted files, last commit "feat: widen export helper".
-    Watch: F-02 is fixed but not re-reviewed; it blocks /complete until /audit closes it.
+    Building: feature 4 - Services page, step 2 of 3 done
+    Plan: 3 of 9 complete
+    Stack: scf, tailwind
+    Findings: 1 open P2 (F-04)
+    Git: feature/services-page, 3 uncommitted files
+    Watch: debug.log has 2 new notices from inc/enqueue.php
 
-    Next action: run /implement for Step 3.
+    Next: /implement for step 3 - Pricing section
 
-End with a single suggested next action, chosen in this order:
+Pick the first that applies:
 
-- The project configuration is invalid -> `/doctor`.
-- A completion candidate has conflicting or ambiguous evidence -> identify the
-  exact missing archive, branch, or commit evidence before new work.
-- Pending completion candidate -> `/complete` to prove and resume its phase.
-- Dashboard activity is malformed -> `/doctor`.
-- The overview is missing or stale and no feature is in progress -> `/overview`.
-- A spec is in progress with unchecked steps -> `/implement` and name the step.
-- A spec is in progress and all implementation steps are checked -> `/check` if
-  proof is not recorded, `/check guide` if the user wants a manual review path,
-  `/implement` when a P0 or P1 finding is still `open` (the repair is an extra
-  reviewed step), `/audit` when one is `fixed` and awaiting re-review (both
-  block `/complete`), `/audit independent current` when independent review is
-  required, pending, changes-requested, or stale, otherwise `/complete`.
-- `current-feature.md` is the reset stub and a P0 or P1 finding is `open` ->
-  `/fix <finding id>`; when one is `fixed`, `/audit` to re-review and close it.
-- `current-feature.md` is the reset stub and unchecked build-plan items remain ->
-  `/feature` and name the next build-plan item.
-- All build-plan items are checked -> say the current milestone is complete;
-  suggest a full-site `/pixel-check` pass, `/seo-check all`, `/audit full`, and
-  packaging the theme for deployment when appropriate, or
-  `/feature "new capability"` to propose an addition to the living build plan.
-  Do not suggest creating a second build plan.
-
-If something is off, include a `Watch:` line before the next action. Catching
-drift is half the value of the command.
+1. Workflow files or skills missing -> `npx figma-wp-blueprint init` (never overwrites)
+2. Invalid configuration -> name the key and the allowed values
+3. No git repository, or onboarding unfinished -> `/onboard`
+4. Interrupted `/complete` -> `/complete`
+5. Active spec with unchecked steps, or an open P0 or P1 -> `/implement`
+6. A P0 or P1 is `fixed` and awaits re-review -> `/audit`
+7. Active spec with every step checked -> `/complete`
+8. No active spec and an open P0 or P1 -> `/fix <finding id>`
+9. Design map missing -> `/figma <url>`
+10. Plans still template text -> fill them in, or `/figma <url>` to draft them
+11. Unchecked plan items -> `/feature`, naming the item
+12. Everything checked -> a final `/pixel-check`, `/seo-check all`, and `/audit full`,
+    then package the theme. `/feature "new capability"` adds to the plan.
 
 ## Rules
 
-- **Read-only, always.** This skill never writes a file, never commits, never runs
-  installs, never runs builds or tests, and never switches branches. If the user
-  wants to act on what it reports, they run the relevant skill next.
-- **Prefer exact next actions.** Do not end with vague advice like "continue the
-  workflow". Name the command and, when useful, the file or step.
-- **Distill, don't dump.** Report the state in a few lines. Do not paste file
-  contents back unless the user asks for them.
-- **Be honest about gaps.** If a file is missing or the repo is not initialized,
-  say that plainly instead of guessing.
-
-## Formatting
-
-Format the output to match the project's conventions in
-`blueprint/context/ai-interaction.md`: concise, scannable markdown, with lists for
-enumerations and tables for matrices rather than dense paragraphs.
+- Never write a file, commit, install, build, or switch branches.
+- Name an exact command, not "continue the workflow".
+- Say plainly what is missing or could not be checked.
+- Format as described in `blueprint/context/ai-interaction.md`.

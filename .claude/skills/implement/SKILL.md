@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Start coding or resume the approved current feature, fix, or rollback on its branch, testing each step and presenting review. Use for /implement or building current-feature.md.
+description: Start coding or resume the approved current feature or fix on its branch, testing each step and presenting review. Use for /implement or building current-feature.md.
 disable-model-invocation: true
 ---
 
@@ -13,10 +13,6 @@ packet. Implement it and stop before the work-level commit or merge.
 
 ## Start
 
-**First action:** Before project inspection, preflight, or any other tool call,
-publish the `implement` activity as `running` when `blueprint/.state/` exists.
-Combine it with the first preflight tool batch when supported.
-
 In one preflight batch, read:
 
 - `blueprint/config.json`
@@ -24,14 +20,14 @@ In one preflight batch, read:
 - the current branch, status, and recent relevant log
 - the Commands section already loaded from `AGENTS.md`
 
-Stop for `/doctor` on invalid config. Stop for `/feature`, `/fix`, or `/rollback`
-when the active spec is empty. Preserve unrelated worktree changes.
+Stop for `/status` on invalid config. Stop for `/feature` or `/fix` when the active
+spec is empty. Preserve unrelated worktree changes.
 
 Do not reread the full project overview, coding standards, interaction guide,
-history, findings, or review ledger before coding. The approved spec already
+history, or findings before coding. The approved spec already
 contains the product contract and applicable conventions. Read one targeted
 section only when the spec explicitly depends on a missing detail. Read findings
-and review state once at the final handoff.
+once at the final handoff, or at the start when repairing one.
 
 Inspect the implementation surface in one targeted, batched read before editing.
 Use one additional read batch only when an exact dependency remains unknown and
@@ -43,15 +39,14 @@ Resolve the work branch before editing. Use the exact `**Branch:**` value in the
 spec when present. For an older spec without it, combine the configured prefix
 for its type with the work title: lowercase ASCII letters and digits, replace
 each run of other characters with one hyphen, and trim edge hyphens. Feature
-titles come from the named build-plan item; fix and rollback titles come from
-their spec heading or target. Stop if the type or title is ambiguous. Create or
+titles come from the named build-plan item; fix titles come from the spec heading. Stop if the type or title is ambiguous. Create or
 switch to that exact branch and never implement on the default branch. On
 resume, start at the first unchecked build step and use git status plus the
 checked boxes to distinguish finished work from unfinished work.
 
-If the spec says `Type: Rollback`, read and follow
-`reference/rollback-implementation.md` before changing product files. Do not load
-that reference for a feature or fix.
+A spec with `**Undoes:**` starts with the reverse-patch command it contains. A
+`Type: Rollback` spec from version 1 works the same way: reverse its target commit with
+the command in `../fix/SKILL.md`, then follow its remaining steps.
 
 ## Build loop
 
@@ -82,8 +77,14 @@ For each step:
 
 For WordPress steps, follow the matching recipe skill: `.claude/skills/wp-theme/`,
 `section/`, `acf/` or `fields/` (by `stack.fields` in `blueprint/config.json`), or
-`cpt/` `SKILL.md`, plus `coding-standards.md`. Test content comes from `seed/`. A visual
-step is checked only after `/pixel-check` passes at every designed breakpoint
+`cpt/` `SKILL.md`, plus `coding-standards.md`. Run these yourself as part of the step;
+the user should not have to:
+
+- `.claude/skills/seed/SKILL.md` puts the Figma copy and images on the page. Show its
+  preview and ask before the first write.
+- `.claude/skills/pixel-check/SKILL.md` measures the result.
+
+A visual step is checked only after the pixel check passes at every designed breakpoint
 (or the user accepts the reported differences) and `debug.log` has no new
 theme notices.
 
@@ -91,8 +92,8 @@ With `verification.logicTests: required`, any logic-bearing step stops when no
 test runner is configured. Its focused logic tests
 must pass before the step can be checked. With `verification.uiEvidence:
 required`, a UI done-when cannot pass on build output alone. Capture the
-configured browser evidence, or stop and ask the user to start the required
-server when live evidence cannot run automatically.
+browser evidence, or stop and ask the user to start the site in LocalWP when it
+does not load.
 
 With `workflow.stepReview: feature`, continue through passing steps and present
 one final review packet. With `workflow.stepReview: every`, stop after each step
@@ -127,70 +128,31 @@ After all steps pass, run the project's final automated gate once. If
 the fallback build and tests that are actually declared. Never claim a check
 passed without its output.
 
-Apply configured regular gates:
+Then run the gates that `reference/gates.md` selects, in its order. Keep a generated
+`## Try it now` section for the final packet. When there is no safe, direct thing to
+try, say the guide was skipped; do not invent one.
 
-- Audit and independent review follow `qualityGates.regular`.
-- Check runs for `always`, for behavioral work under `when-behavioral`, or when
-  explicitly requested.
-- `/check guide` follows `qualityGates.regular.tryGuide`: it runs for `always`,
-  for user-facing work under `when-user-facing`, for work with a safe meaningful
-  direct observation under `when-testable`, or when explicitly requested.
-
-After final Verify and required Check pass, apply the selected try-guide policy.
-For `when-testable`, let `/check guide` perform its conservative classification.
-Keep its generated `## Try it now` section for the final packet. When no safe,
-meaningful direct observation exists, record that the gate was skipped and do
-not fabricate a section. Guide output never counts as verification or user
-acceptance.
-
-Do not start a dev server. When a required runtime check needs one, ask the user
-to start it. Build output does not prove visual, persisted-data, authenticated,
+Do not start servers. Build output does not prove visual, persisted-data, authenticated,
 or end-to-end behavior.
 
 If Verify or a required gate fails, repair only in-scope defects, rerun the
 narrow failing check, then rerun the final gate. Stop on repeated failure,
 missing infrastructure, or a product decision.
 
-After final Verify and required Check pass, set the active spec to `verified`
-with every completed box checked. Then resolve independent review before the
-final packet:
-
-1. If `qualityGates.regular.independentReview` does not select review and no
-   request already exists, proceed directly to the final review packet.
-2. Otherwise show the exact product/test checkpoint candidate and verified spec.
-   Include the spec when tracked; an intentionally ignored spec uses Audit's
-   local `Spec snapshot` contract without changing visibility. Obtain explicit
-   commit approval when the exact checkpoint does not already exist, then create
-   or use it. Configuration, including `review.independentExecution: "automatic"`,
-   never grants commit permission, even when normal checkpoint commits are disabled.
-   A local-spec-only revision may reuse the same approved product HEAD after
-   normal spec and verification gates, with a new snapshot/request and full
-   fresh review. Do not create an empty commit for ignored spec changes.
-3. Follow `/audit independent current` to prepare or reuse the request and record
-   `Requested execution`. For requested `automatic`, start and wait for the
-   generic isolated current-runtime child instructed from the project-local
-   Audit skill, then validate the receipt. For requested `manual`, or when
-   automatic capability or access to the same local spec/snapshot is unavailable,
-   preserve the request and stop with the manual fresh-session handoff. Treat an
-   existing request without `Requested execution` as legacy manual-only:
-   never add execution fields or run a subagent against it.
-4. Continue to the final packet only with a current passing receipt whose
-   requested execution, actual execution, and reviewer context form an allowed
-   pairing. Never self-review or silently skip a selected gate.
+After Verify and the selected gates pass, set the spec's `**Status:**` to `verified`.
 
 ## Final handoff
 
-Read `blueprint/context/findings.md` and `blueprint/context/review.md` once.
+Read `blueprint/context/findings.md` once.
 Open or fixed P0/P1 findings block `/complete`. Repair an open blocker as a new
 spec checklist step, mark it fixed after its check passes, then send it back to
 `/audit` for closure. Only the user can accept a finding.
 
 When all steps and required gates pass:
 
-- Update activity to `ready` with `/complete` as the resume command.
-- Present the branch, changes grouped by area, exact checks run, findings and
-  independent-review state, known risks, configured gate outcomes, and
-  `/complete` as the next action.
+- Present the branch, changes grouped by area, exact checks run, pixel-check result
+  per breakpoint, findings, known risks, gate outcomes, and `/complete` as the next
+  action.
 - Include the generated `## Try it now` section verbatim when guide mode produced
   one. Do not replace it with a vague summary or a pointer. When the selected
   policy found no safe direct path, omit the section and state that outcome with
@@ -200,7 +162,7 @@ After the final packet, always offer these choices:
 
 1. Walk me through the implementation.
 2. Request changes.
-3. Continue to the exact next workflow command.
+3. Continue to `/complete`.
 
 The final walkthrough is available with either `workflow.stepReview` value and
 regardless of `workflow.checkpointCommits`. It is a read-only code tour, not the
@@ -215,8 +177,6 @@ named area. If the feature spans too many distinct areas for one useful pass,
 name the sections first and let the user choose where to begin. Remain read-only
 unless the user separately requests changes.
 
-Never create an ordinary step, product, or work-level commit from this skill.
-The sole exception is exactly one immutable independent-review checkpoint after
-showing its exact candidate and receiving current explicit commit approval.
-Configuration never supplies that approval. Never merge, push, deploy, publish,
+Never create a commit from this skill, except a checkpoint the user approved with
+`workflow.checkpointCommits` enabled. Never merge, push, deploy, publish,
 or start unrelated work from this skill.

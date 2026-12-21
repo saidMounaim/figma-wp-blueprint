@@ -1,25 +1,28 @@
 ---
 name: fields
-description: Create or change editable fields without ACF, using the theme's own native field files in inc/fields - page builder sections, Theme Settings, and CPT fields. Use for /fields, or when a build step needs fields and stack.fields in blueprint/config.json is native.
+description: Create or change editable fields without ACF, using the theme's own native field files in inc/fields - page builder sections, Theme Settings, and CPT fields. Use when a build step or request needs fields and stack.fields in blueprint/config.json is native.
+user-invocable: false
 ---
 
 # fields - editable content without ACF
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-A recipe skill, the counterpart of `/acf`. Inside an active spec, `/implement`
+A recipe skill, the counterpart of `acf`. Inside an active spec, `/implement`
 uses it for steps that add or change fields. Run directly, it makes the
 requested field change as small direct work and says that no spec is logging it.
 
 Read `stack.fields` in `blueprint/config.json` first. Continue only when it is
-`native`. When it is `acf-pro`, `scf`, or missing, use `/acf` instead.
+`native`. When it is `acf-pro`, `scf`, or missing, use `../acf/SKILL.md` instead.
 
 ## Input
 
-- `/fields section hero` - the fields of a page builder section
-- `/fields add "subtitle" text to hero`
-- `/fields settings footer socials` - fields on the Theme Settings page
-- `/fields cpt project` - the fields of a post type
+What to create or change, for example:
+
+- section hero - the fields of a page builder section
+- add "subtitle" text to hero
+- settings footer socials - fields on the Theme Settings page
+- cpt project - the fields of a post type
 
 ## Steps
 
@@ -42,7 +45,7 @@ Read `stack.fields` in `blueprint/config.json` first. Continue only when it is
 
 ## Rules
 
-- `inc/fields.php` is the shared engine, copied by `/wp-theme` from this skill's
+- `inc/fields.php` is the shared engine, copied by the `wp-theme` recipe from this skill's
   `assets/`. Do not edit it to fit one section. A missing field type is its own
   reviewed step: empty value, sanitizing, and input together.
 - Field names are English snake_case. Labels are in the client's language and

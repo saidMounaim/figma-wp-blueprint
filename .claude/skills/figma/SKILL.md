@@ -1,6 +1,6 @@
 ---
 name: figma
-description: Read a Figma URL (design, file, or proto link) through the Figma REST API helper script and extract design tokens, breakpoints, fonts, assets, and a section inventory into blueprint/design/, then propose plan content. Use for /figma <url>, design intake, extracting tokens, or mapping a Figma design to WordPress sections.
+description: Read a Figma URL (design, file, or proto link) through the Figma REST API helper script and extract design tokens, breakpoints, fonts, assets, and a section inventory into blueprint/design/, then propose the plan and, once approved, write the project overview. Use for /figma <url>, design intake, extracting tokens, or mapping a Figma design to WordPress sections.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,10 @@ disable-model-invocation: true
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-**First action:** Before any other tool call, publish `running` to
-`blueprint/.state/run.json` using the dashboard activity contract in `AGENTS.md`,
-with command `figma`.
-
 Where this sits in the workflow:
 
-    /onboard  ->  [figma <url>]  ->  review plans  ->  /overview  ->  /wp-theme
-                  (design-system.md,
+    /onboard  ->  [figma <url>]  ->  you approve the plan  ->  /feature
+                  (design-system.md,                           (spec for feature 1)
                    reference screenshots,
                    proposed plan)
 
@@ -25,10 +21,11 @@ code. Its outputs:
 - `blueprint/design/design-system.md` - tokens, breakpoints, fonts, section
   inventory, CPT candidates, global settings, Figma node index
 - `blueprint/design/tokens.css` - the tokens as CSS custom properties, ready for
-  `/wp-theme` to copy into the theme
+  the theme foundation to copy
 - `blueprint/reference/*.png` - reference renders of pages and sections
 - proposed edits to `blueprint/project-plan.md` and `blueprint/build-plan.md`,
   applied only after approval
+- `blueprint/context/project-overview.md` - written from the approved plans
 
 ## The helper script
 
@@ -125,7 +122,7 @@ instead, using the names in `../wp-theme/reference/tailwind.md` (`--text-h1` wit
 
 `images` for each in-scope page frame (`--name <page>-<width>`) and for each
 section node (`--name section-<layout>-<width>`) into `blueprint/reference/`.
-These are the visual targets for `/section` and `/pixel-check`. View them to
+These are the visual targets for the build and `/pixel-check`. View them to
 confirm the section split from Step 1.
 
 ## Step 5 - write design-system.md
@@ -156,18 +153,29 @@ Every node id and value must come from the script output.
 Draft, but do not write yet:
 
 - `project-plan.md` sections 2 to 7 filled from the map
-- `build-plan.md` items: theme foundation (`/wp-theme`), one item per page (new
+- `build-plan.md` items: theme foundation first, then one item per page (new
   sections only; reused sections are built once), one per CPT, then
   interactions and polish
 
 Show the drafts and the open questions. Write the plan files only after the user
-approves; preserve real content already in them. Then update activity to `ready`
-and point to `/overview`.
+approves; preserve real content already in them.
+
+## Step 7 - write the overview and hand off
+
+1. Follow `../feature/reference/overview.md` to write the project overview from the
+   approved plans.
+2. When the project is a Git repository, `blueprint/` is not ignored, no feature is in
+   progress, and nothing outside `blueprint/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`,
+   `.agents/`, and `.gitignore` has changed, offer one commit so setup does not end up in
+   the first feature. Show the files, then ask:
+   `Commit the design map and plan as "docs: add design map and build plan"?`
+   Commit only after a yes, on the current branch, and never push.
+3. End with `/feature` as the next command.
 
 ## Rules
 
 - Read-only on theme code. This skill writes under `blueprint/` only, plus
-  approved icon exports.
+  approved icon exports and the approved setup commit.
 - Never invent a value. If a token differs across frames, list both in Open
   questions instead of averaging.
 - Large files: use `outline` with small depth first, then `node` on single

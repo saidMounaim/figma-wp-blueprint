@@ -13,9 +13,9 @@ choice.
 
 | Setting | Value | Rules |
 | --- | --- | --- |
-| `stack.fields` | `acf-pro` (default) | the ACF section below and the `/acf` skill |
+| `stack.fields` | `acf-pro` (default) | the ACF section below and the `acf` recipe skill |
 | | `scf` | the same rules as `acf-pro`, with the Secure Custom Fields plugin |
-| | `native` | the Native fields section below and the `/fields` skill |
+| | `native` | the Native fields section below and the `fields` recipe skill |
 | `stack.styling` | `css` (default) | the CSS section below |
 | | `tailwind` | the Tailwind section below and `wp-theme/reference/tailwind.md` in the skills folder |
 

@@ -1,79 +1,99 @@
 ---
 name: fix
-description: Write a current-feature.md spec for an ad-hoc bug fix or small unplanned change, then stop before implementation. Use for /fix, confirmed bugs, or small changes that do not belong in the build plan.
+description: Find the cause of a bug and write a current-feature.md spec for the repair, or spec a small unplanned change or the undo of a completed feature, then stop before implementation. Use for /fix, something broken, an error or regression, small changes outside the build plan, or undoing finished work.
 disable-model-invocation: true
 ---
 
-# fix - document an ad-hoc fix, then build it like anything else
+# fix - find the cause, then spec the repair
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-**First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
+    /fix  ->  /implement  ->  /complete
+    (cause    (build it,      (log to blueprint/history/fixes/
+     + spec)   reviewed)       + commit)
 
-Where this sits in the workflow:
-
-    /fix  ->  /implement  ->  /complete  ->  back to your features
-    (spec     (build it,      (log to blueprint/history/fixes/
-     the fix)  reviewed)       + merge)
-
-A fix is a bug or small change that isn't a planned build-plan feature. It runs
-through the same loop as a feature (build with review gates, iterate, then merge);
-it just starts here instead of `/feature`, and is logged separately.
+A fix is a bug, a small change, or an undo that is not a build-plan item. This skill
+diagnoses and writes the spec. It never edits theme code.
 
 ## Input
 
-A description of the bug or change, for example `/fix "password reset email never
-sends"`. If the user just reported the problem in chat, use that.
+- a symptom or change: `/fix "mobile menu does not close"`
+- a finding: `/fix F-03` takes the problem from `blueprint/context/findings.md`
+- an undo: `/fix "undo feature 4"`
 
-The input may also be a finding ID from `blueprint/context/findings.md`, alone
-or with a description, for example `/fix F-03`. Pull the problem statement from
-that ledger entry. Use this form only between work items, when
-`current-feature.md` is the reset stub: this skill overwrites that file, so
-while a spec is active, repair its findings through `/implement` instead.
-Never replace another worker's active spec. Parallel work uses one clone or Git
-worktree per work item, with a separate branch in each checkout.
+With no useful description, ask for the expected behavior, the actual behavior, and
+where it happens.
 
-## Step 1 - write the fix spec
+**When a spec is already active,** never overwrite `current-feature.md`. Diagnose the
+problem, report the cause, and hand it to `/implement` as an extra step of the active
+spec, or tell the user to finish that work first.
 
-Pull context from `blueprint/context/project-overview.md` and `blueprint/context/coding-standards.md`,
-then write a short spec to `blueprint/context/current-feature.md` (this file holds whatever
-is being built now, feature or fix). Its first heading must be exactly
-`# Fix: <title>`, and it must retain the `**Type:** Fix` contract below. Keep it
-lighter than a feature spec:
+## Step 1 - find the cause
 
-- **Title** - the bug or change in a few words.
-- **Type:** Fix  (so `/complete` logs it to `blueprint/history/fixes/`, not `blueprint/history/features/`).
-- **Status:** not started - `/implement` updates this durable workflow state as
-  work and verification progress.
-- **Branch:** the full fix branch from the configured prefix plus the fix title
-  in lowercase kebab-case.
-- **Fixes:** `<finding id>` - only when the fix targets a ledger finding. The
-  stamp makes the repair traceable: `/implement` marks that finding `fixed`
-  when the repairing step lands, and `/audit` re-reviews it before it closes.
-- **The problem** - what's wrong or what needs to change, and where.
-- **The fix** - the root-cause repair, and anything it must not break. Do not add
-  an abstraction, dependency, service, configuration surface, compatibility
-  layer, or security mechanism unless the defect is in that layer or an
-  established repository requirement needs it now. Adding a missing
-  authorization, ownership, validation, escaping, or redaction check is a
-  root-cause repair, not new machinery.
-- **Build steps** - usually one small step; split only if the diff would be too
-  big to read. Each ends with an observable "done when".
-- **Verify** - how to confirm it's fixed (what to click or test).
+Skip this step for a plain change request or when the cause is already proven.
 
-Then stop. Tell the user to review the fix spec, then run `/implement` to build it.
+1. **Reproduce it** with the smallest page load, command, or interaction. Capture the
+   exact error, `debug.log` entry, console message, or failed request. If the site is
+   not running, ask the user to start it in LocalWP.
+2. **Trace it** from the symptom to the code responsible, using the stack trace, the
+   template and its fields, `git diff`, and `git log`. Test the cheapest competing
+   explanation first.
+3. **Confirm it.** The cause is confirmed when the evidence connects the trigger, the
+   responsible code, and the failure. Otherwise call it likely, and name the proof
+   that is missing.
+
+While diagnosing, do not edit files to add logs, install anything, change
+configuration or content, or clean up the working tree. If the problem cannot be
+reproduced, say what you tried and ask for what is missing instead of writing a
+speculative repair.
+
+## Step 2 - write the fix spec
+
+Use `blueprint/context/coding-standards.md` and the parts of
+`blueprint/context/project-overview.md` that matter. Write
+`blueprint/context/current-feature.md`, shorter than a feature spec:
+
+- **Heading** - exactly `# Fix: <title>`
+- `**Type:** Fix`
+- `**Status:** not started`
+- `**Branch:**` - the configured fix prefix plus the title in lowercase kebab-case
+- `**Fixes:** <finding id>` - only for a ledger finding
+- **The problem** - what is wrong, where, and the evidence for the cause
+- **The fix** - the root-cause repair and what it must not break. No new abstraction,
+  plugin, or setting unless the defect needs it. A missing nonce, capability,
+  escaping, or sanitizing check is a root-cause repair.
+- **Build steps** - usually one checklist item, each ending with an observable
+  *Done when*
+- **Verify** - what to load, click, or run to confirm it
+
+Then stop. Ask the user to review the spec and run `/implement`.
+
+## Undoing a completed feature
+
+Git already has everything needed, so an undo is a fix spec with these extras:
+
+1. Find the feature's commit: the one that added its archive,
+   `git log --diff-filter=A --format=%H -- blueprint/history/features/<file>.md`. Stop
+   and ask when there is not exactly one, or when it is a merge commit.
+2. Check what later commits changed in the same files, and whether later sections or
+   templates use its fields, components, or post type. Report the risk. Never undo a
+   second feature silently.
+3. Say what happens to saved content. Removing a field, layout, or post type leaves its
+   data in the database but hides it from editors. Never delete content.
+4. Add `**Undoes:** feature <id>` and the full commit SHA to the spec. The first build
+   step reverses only the theme files, so the plans, history, and active spec stay:
+
+   ```bash
+   git diff --binary <sha>^ <sha> -- . ':!blueprint' ':!.claude' ':!.agents' ':!AGENTS.md' ':!CLAUDE.md' | git apply -R --3way
+   ```
+
+   A conflict means later work changed the same lines: resolve it as its own reviewed
+   step. `/complete` unchecks the plan item.
+
+Never use `git reset --hard`, force-push, or rewrite history.
 
 ## Rules
 
-- A fix is not a build-plan item; don't add it to `build-plan.md`.
-- Keep it small. If it's really a new feature, use `/feature` and the build plan
-  instead.
-- Same conventions as everything else (`blueprint/context/coding-standards.md`).
-
-## Formatting
-
-Format the output to match the project's conventions in
-`blueprint/context/ai-interaction.md`: concise, scannable markdown, with lists for
-enumerations and tables for matrices rather than dense paragraphs.
+- Do not add fixes to `build-plan.md`. If it is really a new feature, use `/feature`.
+- Label uncertainty honestly. Do not turn one bug into an audit or a refactor.
+- Format as described in `blueprint/context/ai-interaction.md`.

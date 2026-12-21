@@ -347,27 +347,22 @@ pre.code .f { color: #F5B97F; }
       <div class="block__head">
         <p class="eyebrow">Workflow</p>
         <h2>One feature at a time, behind review gates</h2>
-        <p>Each feature gets a spec, its own Git branch, a measured comparison with Figma, and an archived record in <code>blueprint/history/</code>. You approve the spec, each review, and the final commit.</p>
+        <p>Three commands build every page. Each feature gets a spec, its own Git branch, a measured comparison with Figma, and an archived record in <code>blueprint/history/</code>. You approve the spec, each review, and the final commit.</p>
       </div>
       <div class="flow">
         <div>
           <h3>Set up <small>once per site</small></h3>
           <ol class="steps">
             <li><code>/onboard</code><p>Checks the theme folder, Git, PHP, and your Figma token. Asks for ACF Pro, Secure Custom Fields, or native fields, and pure CSS or Tailwind. Sets the theme name, slug, and prefix.</p></li>
-            <li><code>/figma &lt;url&gt;</code><p>Reads colors, type, spacing, breakpoints, and sections. Proposes a build plan.</p></li>
-            <li><code>/overview</code><p>Turns the approved plan into a numbered feature list.</p></li>
-            <li><code>/wp-theme</code><p>Feature 1: theme skeleton, tokens, header, footer, and the page builder.</p></li>
+            <li><code>/figma &lt;url&gt;</code><p>Reads colors, type, spacing, breakpoints, and sections. Proposes a numbered build plan for you to approve.</p></li>
           </ol>
         </div>
         <div>
           <h3>Build <small>repeat per feature</small></h3>
           <ol class="steps">
-            <li><code>/feature</code><p>Writes the spec for the next item, such as "Home page sections" or a post type.</p></li>
-            <li><code>/implement</code><p>Builds it in small reviewed steps using the <code>/section</code>, <code>/acf</code> or <code>/fields</code>, and <code>/cpt</code> recipes.</p></li>
-            <li><code>/pixel-check</code><p>Measures the local page against Figma at every breakpoint.</p></li>
-            <li><div><code>/check</code> <span class="opt">optional</span></div><p>Proves the spec's done-when criteria in the running site.</p></li>
-            <li><div><code>/audit current</code> <span class="opt">optional</span></div><p>Reviews escaping, sanitizing, nonces, queries, and performance.</p></li>
-            <li><code>/complete</code><p>Archives the spec, then asks before it commits and merges.</p></li>
+            <li><code>/feature</code><p>Writes the spec for the next item. The first one is the theme foundation; later ones are pages and post types.</p></li>
+            <li><code>/implement</code><p>Builds it in small steps, adds the Figma copy and images, and measures every section against Figma at each breakpoint.</p></li>
+            <li><code>/complete</code><p>Runs the final checks, archives the spec, then asks before it commits and merges.</p></li>
           </ol>
           <p class="loop-note">Then /feature again for the next item.</p>
         </div>
@@ -448,34 +443,29 @@ pre.code .f { color: #F5B97F; }
     <div class="wrap">
       <div class="block__head">
         <p class="eyebrow">Skills</p>
-        <h2>Commands you type in Claude Code or Codex</h2>
+        <h2>Twelve commands, three of them every day</h2>
         <p>Type them in the chat, not in a terminal. Claude Code uses a slash, as in <code>/figma</code>. Codex uses a dollar sign, as in <code>$figma</code>.</p>
       </div>
       <div class="skills">
         <div>
-          <h3>WordPress</h3>
+          <h3>Every project</h3>
           <dl class="skill-list">
-            <div><dt>/figma &lt;url&gt;</dt><dd>Extract tokens, breakpoints, fonts, sections, and post type candidates</dd></div>
-            <div><dt>/wp-theme</dt><dd>Theme foundation: setup, enqueue, fields, page builder, header, footer</dd></div>
-            <div><dt>/section</dt><dd>One Figma section as a page-builder layout</dd></div>
-            <div><dt>/acf</dt><dd>Create or change ACF field groups as JSON in <code>acf-json/</code></dd></div>
-            <div><dt>/fields</dt><dd>Create or change plugin-free fields in <code>inc/fields/</code></dd></div>
-            <div><dt>/cpt &lt;name&gt;</dt><dd>Custom Post Type with taxonomies, fields, archive, and single templates</dd></div>
-            <div><dt>/seed</dt><dd>Fill the local site with the Figma copy, images, and menus</dd></div>
-            <div><dt>/pixel-check</dt><dd>Measure the local page against Figma and report differences</dd></div>
-            <div><dt>/seo-check</dt><dd>Check titles, descriptions, headings, alt text, and links on every page or just one</dd></div>
+            <div><dt>/onboard</dt><dd>Set up a new project</dd></div>
+            <div><dt>/figma &lt;url&gt;</dt><dd>Extract tokens, breakpoints, fonts, sections, and post types, then propose the plan</dd></div>
+            <div><dt>/feature</dt><dd>Write the spec for the next plan item</dd></div>
+            <div><dt>/implement</dt><dd>Build the approved spec and measure it against Figma</dd></div>
+            <div><dt>/complete</dt><dd>Archive, commit, and merge with your approval</dd></div>
           </dl>
         </div>
         <div>
-          <h3>Workflow</h3>
+          <h3>When you need them</h3>
           <dl class="skill-list">
-            <div><dt>/feature, /fix</dt><dd>Spec the next plan item or an unplanned bug</dd></div>
-            <div><dt>/implement</dt><dd>Build the approved spec on its branch</dd></div>
+            <div><dt>/status</dt><dd>Where you are, what comes next, and whether the setup is healthy</dd></div>
+            <div><dt>/fix</dt><dd>Find the cause of a bug and spec the repair, or undo a feature</dd></div>
+            <div><dt>/seed</dt><dd>Fill the local site with the Figma copy, images, and menus</dd></div>
+            <div><dt>/pixel-check</dt><dd>Measure the local page against Figma and report differences</dd></div>
             <div><dt>/check, /audit</dt><dd>Verify behavior; review security and quality</dd></div>
-            <div><dt>/complete</dt><dd>Archive, commit, and merge with your approval</dd></div>
-            <div><dt>/status, /brief</dt><dd>Where you are and what comes next</dd></div>
-            <div><dt>/explore, /debug</dt><dd>Investigate without changing files</dd></div>
-            <div><dt>/rollback, /doctor</dt><dd>Undo a feature; check workflow health</dd></div>
+            <div><dt>/seo-check</dt><dd>Check titles, descriptions, headings, alt text, and links on every page or just one</dd></div>
           </dl>
         </div>
       </div>
@@ -512,7 +502,7 @@ npx figma-wp-blueprint init</pre>
           <li><span>PHP CLI</span><span><code>php -l</code> syntax checks</span></li>
           <li><span>Git</span><span>one branch per feature</span></li>
           <li><span>Figma token</span><span>view access to the file</span></li>
-          <li><span>Playwright MCP</span><span>optional, for /pixel-check</span></li>
+          <li><span>Playwright MCP</span><span>recommended, measures against Figma</span></li>
         </ul>
       </div>
     </div>

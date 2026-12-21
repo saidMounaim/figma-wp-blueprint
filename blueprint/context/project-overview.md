@@ -1,9 +1,8 @@
 # Project Overview
 
-> **Generated file. Don't hand-edit.** Run `/overview` once you've filled in
-> [../project-plan.md](../project-plan.md) and
-> [../build-plan.md](../build-plan.md). It replaces
-> this file with your project's overview, the single source of truth the AI reads
-> each session. When the plans change, re-run `/overview` rather than editing here.
+> **Generated file. Don't hand-edit.** A compact summary of
+> [../project-plan.md](../project-plan.md) and [../build-plan.md](../build-plan.md) that
+> the AI reads. `/figma` writes it when you approve the plan, and `/feature` refreshes it
+> when a plan changes. Edit the plans, not this file.
 
-_Not generated yet. Write the two planning docs, then run `/overview`._
+_Not generated yet._

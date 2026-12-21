@@ -1,7 +1,6 @@
 # Feature: <name>
 
 **From build-plan:** feature <n>
-**Build attempt:** <positive integer, starting at 1>
 **Status:** not started
 **Branch:** `feature/<name>`
 
@@ -70,5 +69,5 @@ session reads which boxes are ticked and resumes from the first unchecked step.
 
 ## Notes for the AI
 
-- Recipes to follow (`/section`, `/acf` or `/fields`, `/cpt`), escaping rules, reused
+- Recipes to follow (`section`, `acf` or `fields`, `cpt`), escaping rules, reused
   components, and anything from `coding-standards.md` that matters here.

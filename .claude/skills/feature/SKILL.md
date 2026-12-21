@@ -13,18 +13,17 @@ This skill plans one feature and stops before implementation. Its output is
 
 ## Start
 
-**First action:** Before project inspection, preflight, or any other tool call,
-publish the `feature` activity as `running` when `blueprint/.state/` exists.
-Combine that write with the first context-gathering tool batch when the adapter
-supports it.
-
 Read `blueprint/config.json` only for settings that affect the spec. Invalid
-configuration stops mutating work and points to `/doctor`.
+configuration stops mutating work and points to `/status`. Stop for `/onboard` when
+`coding-standards.md` still contains `<theme-slug>`.
 
 Confirm that `blueprint/context/current-feature.md` is the empty stub. If it
 contains active work, stop and direct the user to resume or complete it. Never
 replace another worker's active spec. Parallel work uses one clone or Git
 worktree per work item, with a separate branch in each checkout.
+
+Follow `reference/overview.md`: check that the project overview matches the plans, and
+write it again when it does not. Do this without asking the user to run anything.
 
 Resolve the target from `blueprint/build-plan.md`:
 
@@ -32,8 +31,6 @@ Resolve the target from `blueprint/build-plan.md`:
 - With no argument, use the first unchecked leaf item.
 - Read only the matching checklist line, its parent, and nearby text needed to
   understand the hierarchy.
-- If a plain list has no checkboxes, treat its first item as unchecked and offer
-  to convert the plan after the spec review.
 
 State the selected feature in one sentence.
 
@@ -43,7 +40,7 @@ Gather the smallest packet that can answer what must be built:
 
 1. Search `blueprint/context/project-overview.md` for the feature number, title,
    and distinctive nouns from the target line. Read the matching feature
-   passage plus only the usage-model, data-model, stack, UI, security, or
+   passage plus only the sections, content-type, stack, constraint, or
    deployment passages it directly depends on. Do not read the whole overview
    by default.
 2. Inspect the repository once, starting from paths named by those passages.
@@ -55,17 +52,13 @@ Gather the smallest packet that can answer what must be built:
 4. Run the declared Verify command once when it exists. Record only observed
    results. Do not start a dev server.
 
-Finish context gathering in at most four tool rounds after this skill starts:
+Finish context gathering in at most four tool rounds once the overview is current:
 target and overview matches, one batched repository inspection, applicable
 standards only if needed, and Verify. Combine or skip rounds when possible. Do
-not inspect other skill directories, `ai-interaction.md`, findings, review records,
-or templates during normal planned-feature work. The only history exception is
-this skill's `reference/build-history.md` and the selected feature's archive metadata,
-exact rollback records, and Git evidence needed to freeze its build attempt below;
-batch this with the target lookup, without loading unrelated history. Do not create
-scratch code or run implementation probes while writing a spec. Put a check in the
-relevant build step when a repository detail cannot be confirmed from existing
-evidence.
+not inspect `ai-interaction.md`, findings, history, or other skill directories,
+except the recipe that the feature needs (see below). Do not create scratch code or
+run implementation probes while writing a spec. Put a check in the relevant build
+step when a repository detail cannot be confirmed from existing evidence.
 
 The plans and overview define product intent. The repository defines current
 reality. Do not invent presets, defaults, limits, permissions, money rules,
@@ -89,8 +82,7 @@ data-integrity boundary as established when the repository exposes network or
 untrusted input, auth/session/ownership, shared persisted data, destructive
 operations, secrets, or sensitive data, even when the plans do not name it.
 
-If `project-overview.md` is 20,000 bytes or larger, stop and ask for `/overview`
-instead of loading it. If the target is too large for one reviewable branch,
+If the target is too large for one reviewable branch,
 propose sub-features and wait for approval before editing the user-owned build
 plan. After approval, add lettered checklist items under the parent and spec only
 the first one.
@@ -100,16 +92,10 @@ the first one.
 Do not silently add scope. Search for a duplicate, then propose one checkbox line
 and its placement. Include a `project-plan.md` edit only when the request changes
 the product direction, users, data, stack, monetization, UI, or deployment. Wait
-for approval, update the plans, run the installed `overview` skill, and then
+for approval, update the plans, refresh the overview, and then
 resume this skill. Bugs and small unplanned changes belong in `/fix`.
 
 ## Write the final spec once
-
-Before review, allocate the selected stable feature ID's build attempt using
-`reference/build-history.md`: first build 1, otherwise one greater than
-the maximum proven prior attempt after all prior builds were reversed. Preserve
-the ID across renamed titles and lettered sub-items. Stop on ambiguous history;
-never infer attempts from a title suffix, file count, or timestamps.
 
 Draft and critique in context, then write
 `blueprint/context/current-feature.md` once. A later write is only for a
@@ -121,7 +107,6 @@ use this canonical form:
 # Feature: <title>
 
 **From build-plan:** feature <id>
-**Build attempt:** <positive integer>
 ```
 
 Then use these section headings:
@@ -156,24 +141,27 @@ visual, persisted-data, or integration evidence that was not run.
 
 Build the branch value from the configured feature prefix plus the feature title
 in lowercase kebab-case. Replace each run of characters other than ASCII letters
-and digits with one hyphen and trim edge hyphens. For attempt N > 1, append
-`--build-N` to that slug before recording the full branch, for example
-`feature/export-reports--build-2`. The reserved double hyphen distinguishes the
-attempt from a title ending in `Build 2`. Before freezing the new spec, check the
-exact archive path and branch availability using `reference/build-history.md`.
-Stop on filesystem entries, disallowed refs, or prior Git use of that archive
-path; never auto-bump the attempt. The reference permits only one existing-ref
-case: the pristine current branch of a pre-created parallel worktree. Freeze both
-fields before review; completion and resume reuse them rather than allocating
-again.
+and digits with one hyphen and trim edge hyphens. When that branch name already
+exists, or an archive shows the feature was built before and undone, add `-2`, then
+`-3`. A new branch prepared for this feature in a separate worktree may be used as is.
 
 For visual work, the Design reference lists the Figma node URL for every
 section, page, or CPT template at each designed breakpoint (from
 `blueprint/design/design-system.md`) and links the screenshots in
 `blueprint/reference/`. Stop and ask for `/figma <url>` when the node IDs are
-missing. Build steps for WordPress work follow the recipes: `/wp-theme` for the
-theme foundation, `/section` for one page builder section per step, `/acf`
-(`stack.fields: acf-pro` or `scf`) or `/fields` (`native`) for field changes, `/cpt` for post types. Each visual step's `Done when`
+missing.
+
+Build steps for WordPress work follow the recipe skills:
+
+- `../wp-theme/SKILL.md` for the theme foundation, normally feature 1. Use its build
+  steps as the spec's steps and check its prerequisites.
+- `../section/SKILL.md`, one step per new page builder section
+- `../acf/SKILL.md` (`stack.fields: acf-pro` or `scf`) or `../fields/SKILL.md`
+  (`native`) for field changes
+- `../cpt/SKILL.md` for post types
+
+When no theme exists yet and the target is not the theme foundation, stop and say that
+the foundation comes first. Each visual step's `Done when`
 includes a `/pixel-check` pass at every designed breakpoint, and each step
 names the reused sections it does not rebuild.
 
@@ -211,6 +199,6 @@ If a prerequisite is absent, incomplete, untracked, or unverified, say which one
 the evidence shows. Do not bury repair inside this feature. Stop with the exact
 `/fix` or user decision required.
 
-Otherwise write the tightened spec, update activity to `ready`, and stop for
-review. Lead with a short note naming what the critique changed, or say that it
+Otherwise write the tightened spec and stop for review. Name `/implement` as the next
+command. Lead with a short note naming what the critique changed, or say that it
 found no material change. Never implement from this skill.

@@ -12,9 +12,8 @@ Where this sits in the workflow:
 manual walkthrough: start this command, open this route, click these controls,
 expect this result, and watch for these failure signs.
 
-It is always read-only. Do not edit files, write activity state, update spec
-status, run checks or the app, install dependencies, commit, merge, push, or
-produce verification receipts. Reading files and git status is allowed. A guide
+It is always read-only. Do not edit files, update spec status, run checks or the
+app, install dependencies, commit, merge, or push. Reading files and git status is allowed. A guide
 never counts as acceptance evidence or proof that any check passed.
 
 The quality-gate config controls when another workflow generates this guide
@@ -27,10 +26,9 @@ Try It Now is a user demonstration, not a replacement for tests, Verify, or
 
 Optional scope:
 
-- no argument: use the active feature, fix, or rollback in
+- no argument: use the active feature or fix in
   `blueprint/context/current-feature.md`
-- `latest`: use the most recent archive under `blueprint/history/features/`,
-  `blueprint/history/fixes/`, or `blueprint/history/rollbacks/`
+- `latest`: use the most recent archive under `blueprint/history/`
 - a step name or number: focus the guide on that current-feature step
 - a path, route, or command: include it as the main thing to try
 
@@ -47,20 +45,18 @@ Read:
 - `blueprint/context/project-overview.md`
 - `blueprint/context/coding-standards.md`
 - `blueprint/build-plan.md`
-- latest files under `blueprint/history/features/`,
-  `blueprint/history/fixes/`, and `blueprint/history/rollbacks/`, if the current
-  feature is reset
+- latest files under `blueprint/history/`, if the current feature is reset
 - git branch and working tree status
 
 For `latest`, use the most recent archive even when an active spec exists.
 Otherwise prefer the active spec. If `current-feature.md` is the reset stub, use
-the most recent archived feature, fix, or rollback by filename or modification time and
+the most recent archived feature or fix by filename or modification time and
 say that is what you used.
 
 Do not dump the spec. Pull out the routes, commands, UI surfaces, CLI commands,
 API endpoints, data states, and done-whens that matter for a human trying it.
-For a rollback, lead with the path that proves the removed behavior is gone, then
-include one unaffected regression path from the rollback spec.
+For an undo, lead with the path that proves the removed behavior is gone, then
+include one unaffected regression path from the spec.
 
 ## Step 2 - classify the observation path
 
@@ -179,7 +175,7 @@ state signal, use that. If no direct signal exists, say so and omit Try It Now.
 - Read-only only. Do not edit, commit, merge, push, install, or delete.
 - Do not run the app or verification commands in guide mode. If the user asks
   you to try it for them, leave guide mode and explicitly route to `/check`
-  verification, following its activity and authorization rules.
+  verification.
 - Do not pretend a path is known when the spec does not say it. Give the best
   supported path and label any remaining uncertainty. Do not emit Try It Now
   when the uncertainty would make the command or expected result speculative.

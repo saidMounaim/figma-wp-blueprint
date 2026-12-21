@@ -1,9 +1,8 @@
 # Build Plan
 
 List the features in rough build order, one line each. `/figma` proposes this
-list from the design; edit it freely. When both planning docs are ready, run
-`/overview`. It adds tracking numbers and checkboxes before generating the
-project overview.
+list from the design; edit it freely. Missing numbers and checkboxes are added
+for you.
 
 Run `/feature` to spec the next unchecked item, or `/feature 2` to pick one.
 Keep completed items checked and append new features as the project grows.
@@ -11,9 +10,9 @@ Do not renumber completed features; their archived specs refer to those IDs.
 
 A typical order:
 
-1. Theme skeleton, tokens, header, footer, page builder (`/wp-theme`)
-2. One feature per page, building its new sections (`/section`)
-3. One feature per Custom Post Type, with archive and single templates (`/cpt`)
+1. Theme skeleton, tokens, header, footer, page builder
+2. One feature per page, building its new sections
+3. One feature per Custom Post Type, with archive and single templates
 4. Global interactions, forms, and final responsive polish
 
 ## Your features

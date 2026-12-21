@@ -62,7 +62,7 @@ browser features before adding machinery.
 - `blueprint/context/project-overview.md` - the project's source of truth
 - `blueprint/context/coding-standards.md` - read before changing code
 - `blueprint/context/ai-interaction.md` - read when running the workflow
-- `blueprint/context/current-feature.md` - the one feature, fix, or rollback being built
+- `blueprint/context/current-feature.md` - the one feature or fix being built
 - `blueprint/design/design-system.md` - Figma tokens, breakpoints, and the section
   inventory, written by `/figma`
 
@@ -74,7 +74,7 @@ demand.
 `blueprint/config.json` is the user-owned, machine-readable workflow policy.
 Workflow skills read the relevant settings before acting. A missing file means
 built-in defaults. An invalid file falls back to defaults for read-only status
-reporting, but mutating workflow commands stop and point to `/doctor`.
+reporting, but commands that change files stop and point to `/status`.
 
 Configuration can make review or verification stricter and can tune branch
 names. It never grants permission to commit, merge, push, deploy, publish, send,
@@ -84,136 +84,72 @@ delete data, waive a failing check, or accept a finding.
 select the recipes. A missing `stack` means `acf-pro` and `css`. `/onboard` sets
 them; changing them after sections exist is a migration, not a setting.
 
-`qualityGates.regular` controls automatic audit, independent-review, check, and
-try-guide behavior. Independent review defaults to `when-sensitive`; audit and
-check default to `manual`; try guide defaults to `when-testable`.
-`review.independentExecution` (`automatic` or `manual`) controls how a selected
-independent review runs. `git.landing` (`local-merge` or `pull-request`) controls
-how `/complete` offers to land finished work. `workflow.stepReview` (`feature`
-or `every`) and `workflow.checkpointCommits` (`disabled` or `enabled`) control
-review pauses during `/implement`.
+`qualityGates.regular` controls which checks run without being asked: `audit` (default
+`when-sensitive`), `check` (default `manual`), and `tryGuide` (default
+`when-testable`). `git.landing` (`local-merge` or `pull-request`) controls how
+`/complete` offers to land finished work. `workflow.stepReview` (`feature` or `every`)
+and `workflow.checkpointCommits` (`disabled` or `enabled`) control review pauses during
+`/implement`.
 
 ## Workflow
 
-Build one feature, fix, or rollback at a time, behind review gates. Skills live
-in `<skill>/SKILL.md` under `.claude/skills/` for Claude Code and
-`.agents/skills/` for Codex. They are AI chat commands, not terminal commands.
+Build one feature or fix at a time, behind review gates. Skills live in
+`<skill>/SKILL.md` under `.claude/skills/` for Claude Code and `.agents/skills/` for
+Codex. They are AI chat commands, not terminal commands.
 
 These docs write commands the Claude Code way, such as `/figma` and `/feature`.
 In Codex, type `$figma` and `$feature` instead, and use the `$` form when telling
 the user what to run next. Codex's own `/status` and similar commands are
 unrelated.
 
-### The Figma-to-WordPress path
-
 ```text
-/onboard  ->  /figma <url>  ->  plans  ->  /overview  ->  /wp-theme
-(setup)       (tokens +         (you)      (context)      (theme skeleton,
-               sections)                                    first feature)
-
-then per feature:
-/feature  ->  /implement  ->  /pixel-check  ->  /check  ->  /audit current  ->  /complete
-(spec)        (uses /section,   (vs Figma)      (behavior)   (WP security +     (archive +
-               /acf or /fields,                                quality)          commit)
-               /cpt)
+once per site:      /onboard  ->  /figma <url>  ->  approve the plan
+for each feature:   /feature  ->  /implement  ->  /complete
 ```
 
-1. `/onboard` confirms LocalWP, the theme folder, and the Figma token, asks for
-   the field and styling choices, then fills in project identity and commands.
-2. `/figma <url>` reads the design and writes `blueprint/design/design-system.md`
-   (tokens, breakpoints, fonts, section inventory, CPT candidates) plus reference
-   screenshots. It proposes the build plan.
-3. You review `blueprint/project-plan.md` and `blueprint/build-plan.md`, then run
-   `/overview`.
-4. Feature 1 is normally `/wp-theme`: the theme skeleton, tokens, header, footer,
-   and the page builder.
-5. Each later feature is a page, a set of sections, or a CPT. `/implement` uses
-   the `/section`, `/acf` or `/fields`, and `/cpt` recipes for those steps.
-6. `/seed` puts the Figma copy and images on the page. `/pixel-check` compares the built page with Figma at every breakpoint before
-   `/complete`.
+- `/onboard` confirms LocalWP, the theme folder, and the Figma token, and asks for the
+  field and styling choices.
+- `/figma <url>` writes `blueprint/design/design-system.md` (tokens, breakpoints, fonts,
+  section inventory, post type candidates) and reference screenshots, proposes the
+  build plan, and writes the project overview once the plan is approved.
+- `/feature` specs the next build-plan item. Feature 1 is normally the theme foundation:
+  skeleton, tokens, header, footer, and page builder.
+- `/implement` builds it with the recipes below, fills the page with the Figma content,
+  and measures it against Figma at every breakpoint.
+- `/complete` runs the final checks, archives the spec, and asks before it commits and
+  merges.
 
-### Skills
+### Commands when needed
 
-#### WordPress
+- `/fix` - find the cause of a bug and spec the repair, a small unplanned change, or
+  undoing a finished feature
+- `/status` - where the project stands, what comes next, and whether the setup is healthy
+- `/seed` - fill the local site with the Figma copy, images, menus, and settings from
+  `blueprint/seed/*.json`, leaving edited content alone
+- `/pixel-check` - compare a rendered page with its Figma frame at each breakpoint and
+  report measured differences, read-only
+- `/check` - prove the current spec against the running site; `/check guide` explains how
+  to try it by hand
+- `/audit` - review code for security, quality, performance, and tests, with WordPress
+  escaping, nonce, sanitizing, and query checks; records findings in
+  `blueprint/context/findings.md`
+- `/seo-check` - check rendered pages against on-page SEO rules, read-only
 
-- `figma` - read a Figma URL (design, file, or proto link), extract design tokens,
-  breakpoints, fonts, assets, and a section inventory into
-  `blueprint/design/`, and propose build-plan items
-- `wp-theme` - scaffold the classic theme skeleton: `style.css`, `functions.php`,
-  `inc/`, enqueue, fields setup, page builder loop, header, footer, base CSS
-- `section` - build one Figma section as a page builder layout: fields, template
-  part, styles, and optional vanilla JS
-- `acf` - create or change ACF field groups as local JSON in `acf-json/`
-  (`stack.fields: acf-pro` or `scf`)
-- `fields` - create or change plugin-free fields in `inc/fields/`
-  (`stack.fields: native`)
-- `cpt` - register a Custom Post Type with its taxonomies, templates, and fields
-- `seed` - fill the local site with the Figma copy, images, menus, and settings
-  from `blueprint/seed/*.json`, leaving edited content alone
-- `pixel-check` - compare the rendered LocalWP page with the Figma frame at each
-  breakpoint and report measured differences, read-only
-- `seo-check` - check rendered pages (all, one post type, or specific pages)
-  against on-page SEO rules and report where to fix each problem, read-only
+### Recipes
 
-#### Build
+`/feature` and `/implement` follow these for the matching steps. Follow them too when the
+user asks for such a change directly in chat:
 
-- `feature` - turn a build-plan item into a spec, or propose a plan addition
-- `implement` - build the current spec one small, reviewed step at a time
-- `check` - prove the current spec against the running site, or use `check guide`
-  for a read-only manual review guide
-- `complete` - final safety pass, archive under `blueprint/history/`, then request
-  approval for the configured landing
+- `wp-theme` - the classic theme skeleton: `style.css`, `functions.php`, `inc/`, enqueue,
+  fields setup, page builder loop, header, footer, base CSS
+- `section` - one Figma section as a page builder layout: fields, template part, styles,
+  and optional vanilla JS
+- `acf` - ACF field groups as local JSON in `acf-json/` (`stack.fields: acf-pro` or `scf`)
+- `fields` - plugin-free fields in `inc/fields/` (`stack.fields: native`)
+- `cpt` - a Custom Post Type with its taxonomies, templates, and fields
 
-#### Understand and review
-
-- `explore` - investigate an idea against the actual code without writing files
-- `brief` - read-only briefing on an upcoming build-plan feature
-- `status` - read-only progress summary and suggested next action
-- `debug` - reproduce and isolate a failure without editing code
-- `audit` - review across quality, security, performance, or tests lenses, with
-  WordPress escaping, nonce, sanitizing, and query checks; records findings in
-  `blueprint/context/findings.md`; `audit independent current` prepares a fresh
-  reviewer checkpoint
-- `doctor` - workflow health check
-
-#### Plan, recover
-
-- `onboard` - set up a new theme project after copying the workflow files
-- `overview` - distill the two planning docs into `blueprint/context/project-overview.md`
-- `fix` - document an ad-hoc bug or change into `blueprint/context/current-feature.md`
-- `rollback` - plan a safe reversal of a completed feature
-
-## Dashboard activity
-
-The dashboard can show the active or most recent substantial command from
-`blueprint/.state/run.json`. This file is generated local state, ignored by Git,
-and never part of a feature commit.
-
-Commands with meaningful progress should write it when the state directory
-exists: `onboard`, `overview`, `figma`, `wp-theme`, `feature`, `fix`,
-`rollback`, `implement`, `debug`, `check`, `audit`, and `complete`. Short
-orientation and recipe commands (`explore`, `brief`, `status`, `doctor`,
-`section`, `acf`, `fields`, `cpt`, `seed`, `pixel-check`, `seo-check`, and
-`check guide`) do not write activity state.
-
-Writing the initial activity record is the first action of a tracked command.
-Never create or edit `run.json` directly. From the project root, use:
-
-```text
-node .claude/skills/doctor/scripts/run-state.mjs <action> <options>
-```
-
-Start with `start --command <skill> --summary <truthful-summary> --boundary
-<boundary>`. Use `update` at milestones or for a blocker, with
-`--status blocked` and `--resume <exact-command>` when recovery is needed. End
-with `finish --status ready|completed --summary <truthful-summary>`. If the
-helper is missing or fails, report the activity warning and continue without a
-manual fallback.
-
-`status` must be `running`, `blocked`, `ready`, or `completed`. `boundary` must
-be `read-only`, `reviewed`, or `local-only`. Never put secrets, raw logs, prompts,
-or user content in this file. Activity tracking never changes approval
-boundaries.
+Questions, ideas, and "how does this work" need no command. Answer them from the actual
+code without changing files.
 
 ## Required tools
 
@@ -237,7 +173,7 @@ boundaries.
   Codex
 - **Network access** for the Figma helper and local site checks. Codex may block
   it in its sandbox; request approval rather than skipping the check
-- **Node.js 18+** for the Figma and activity helper scripts
+- **Node.js 18+** for the helper scripts
 - **PHP CLI** on `PATH` for `php -l` (use LocalWP's **Open site shell** if the
   system has no PHP)
 

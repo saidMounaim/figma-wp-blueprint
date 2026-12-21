@@ -8,13 +8,9 @@ disable-model-invocation: true
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-**First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
-
 Where this sits in the workflow:
 
-    LocalWP site  ->  copy workflow files  ->  [onboard]  ->  /figma <url>  ->  /overview
+    LocalWP site  ->  copy workflow files  ->  [onboard]  ->  /figma <url>
     (user)            into the theme folder     (tune setup)
 
 ## Input
@@ -105,7 +101,7 @@ equivalent PowerShell command and test it). A `Verify` run on a folder with no
 PHP yet passes by printing nothing.
 
 With `stack.styling: tailwind`, add `npm run build &&` to the front of `Verify` and
-list `npm run dev` (watch) and `npm run build`. They start working when `/wp-theme`
+list `npm run dev` (watch) and `npm run build`. They start working when feature 1
 creates `package.json`, so test the rest of `Verify` without that prefix now.
 
 ## Step 5 - ignore rules
@@ -119,7 +115,6 @@ node_modules/
 vendor/
 *.log
 .env
-blueprint/.state/run.json
 blueprint/.state/figma/
 blueprint/.state/backups/
 ```
@@ -138,9 +133,10 @@ Ask one
 2. **Guided** - pause after every step with optional checkpoint commits:
    `"every"` and `"enabled"`.
 
-Mention, without asking, that `qualityGates.regular.check` can be set to
-`always` to require a browser check of every feature, and `audit` to
-`when-sensitive` to audit forms and handlers automatically.
+Mention, without asking, that forms, handlers, and other sensitive work get an
+automatic security review (`qualityGates.regular.audit`), and that
+`qualityGates.regular.check` can be set to `always` to require a browser check of
+every feature.
 
 ## Step 7 - hand off
 
@@ -153,7 +149,7 @@ anything still missing. Then the next command:
 
 ## Rules
 
-- Never install WordPress, plugins, starter themes, or npm packages. `/wp-theme`
+- Never install WordPress, plugins, starter themes, or npm packages. Feature 1
   installs Tailwind later, inside an approved spec.
 - Never edit `wp-config.php` or anything outside the theme folder without
   explicit approval for that exact change.

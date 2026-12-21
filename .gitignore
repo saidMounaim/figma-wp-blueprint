@@ -2,10 +2,7 @@
 .env
 
 # Generated workflow state
-blueprint/.state/run.json
-blueprint/.state/figma/
-blueprint/.state/backups/
-blueprint/.state/staging/
+blueprint/.state/
 
 # OS and editor
 .DS_Store

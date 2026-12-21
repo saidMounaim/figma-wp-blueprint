@@ -2,8 +2,7 @@
 
 > One of the two planning docs you provide. `/figma <url>` drafts the Design,
 > Pages, Content types, and Global settings sections from the Figma file for you
-> to review. When it is filled in, run `/overview` to generate the project
-> overview from this plus `build-plan.md`.
+> to review. Edit it whenever you like; `/feature` picks up the changes.
 
 ## 1. Client and purpose
 

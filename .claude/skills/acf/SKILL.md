@@ -1,6 +1,7 @@
 ---
 name: acf
-description: Create or change ACF Pro or Secure Custom Fields field groups as local JSON in the theme's acf-json folder - section clone groups, the Flexible Content page builder, options page fields, and CPT fields - with deterministic keys and matching template reads. Use for /acf, adding fields, editing a field group, or when a build step needs ACF fields.
+description: Create or change ACF Pro or Secure Custom Fields field groups as local JSON in the theme's acf-json folder - section clone groups, the Flexible Content page builder, options page fields, and CPT fields - with deterministic keys and matching template reads. Use for adding fields, editing a field group, or when a build step needs ACF fields.
+user-invocable: false
 ---
 
 # acf - field groups as local JSON
@@ -12,17 +13,17 @@ change fields. Run directly, it makes the requested field change as small
 direct work and says that no spec is logging it.
 
 Read `stack.fields` in `blueprint/config.json` first. When it is `native`, stop and
-use `/fields` instead. A missing value means `acf-pro`. `scf` (Secure Custom Fields)
+use the `fields` recipe (`../fields/SKILL.md`) instead. A missing value means `acf-pro`. `scf` (Secure Custom Fields)
 uses the same JSON, functions, and steps; its admin menu is named **SCF**.
 
 ## Input
 
 What to create or change, for example:
 
-- `/acf section hero` - the clone group for a section
-- `/acf add "subtitle" text to hero`
-- `/acf options footer socials` - fields on the Theme Settings options page
-- `/acf cpt project` - the field group for a CPT
+- section hero - the clone group for a section
+- add "subtitle" text to hero
+- options footer socials - fields on the Theme Settings options page
+- cpt project - the field group for a CPT
 
 ## Steps
 

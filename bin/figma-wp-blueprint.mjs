@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const SKILL_DIRS = { claude: ".claude/skills", codex: ".agents/skills" };
 const MANIFEST = "blueprint/.state/manifest.json";
-const STATE_IGNORE = "backups/\nstaging/\nrun.json\nfigma/\n";
+const STATE_IGNORE = "backups/\nfigma/\n";
 const CODEX_NOTE =
   "> **Codex:** invoke workflow skills with `$`, not `/`. Where these instructions\n" +
   "> say `/name`, run or tell the user to run `$name`.\n";
@@ -23,8 +23,8 @@ Usage: npx figma-wp-blueprint <command> [theme-folder] [options]
 
 Commands:
   init      Copy the workflow files into the theme folder. Never overwrites.
-  update    Refresh installed skills only. Edited skill files are backed up to
-            blueprint/.state/backups/ first.
+  update    Refresh installed skills and remove retired ones. Edited skill
+            files are backed up to blueprint/.state/backups/ first.
 
 Options:
   --claude       Claude Code only
@@ -104,7 +104,7 @@ function readManifest(target) {
 
 const installedAdapters = (target) =>
   Object.keys(SKILL_DIRS).filter((adapter) =>
-    fs.existsSync(path.join(target, SKILL_DIRS[adapter], "doctor", "SKILL.md"))
+    fs.existsSync(path.join(target, SKILL_DIRS[adapter], "figma", "SKILL.md"))
   );
 
 function write(target, relative, content) {
@@ -113,9 +113,10 @@ function write(target, relative, content) {
   fs.writeFileSync(file, content);
 }
 
-function install(target, files, managed, { overwrite }) {
+const backupPath = (stamp, relative) => `blueprint/.state/backups/${stamp}/${relative}`;
+
+function install(target, files, managed, { overwrite, stamp }) {
   const result = { written: 0, kept: [], backedUp: [] };
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   for (const [relative, content] of files) {
     const file = path.join(target, relative);
     const isSkill = Object.values(SKILL_DIRS).some((dir) => relative.startsWith(`${dir}/`));
@@ -130,7 +131,7 @@ function install(target, files, managed, { overwrite }) {
         continue;
       }
       if (hash(current) !== managed[relative]) {
-        const backup = `blueprint/.state/backups/${stamp}/${relative}`;
+        const backup = backupPath(stamp, relative);
         write(target, backup, current);
         result.backedUp.push(backup);
       }
@@ -138,6 +139,34 @@ function install(target, files, managed, { overwrite }) {
     write(target, relative, content);
     if (isSkill) managed[relative] = hash(content);
     result.written += 1;
+  }
+  return result;
+}
+
+// Removes skill files an earlier version installed and this one no longer ships.
+// Only files in the manifest are touched, so a user's own skills stay.
+function removeRetired(target, files, managed, { adapters, stamp }) {
+  const result = { removed: 0, backedUp: [] };
+  for (const relative of Object.keys(managed)) {
+    const dir = adapters.map((adapter) => SKILL_DIRS[adapter]).find((root) => relative.startsWith(`${root}/`));
+    if (!dir || files.has(relative) || path.posix.normalize(relative) !== relative) continue;
+    const file = path.join(target, relative);
+    if (fs.existsSync(file)) {
+      const current = fs.readFileSync(file);
+      if (hash(current) !== managed[relative]) {
+        const backup = backupPath(stamp, relative);
+        write(target, backup, current);
+        result.backedUp.push(backup);
+      }
+      fs.rmSync(file);
+      result.removed += 1;
+      let parent = path.posix.dirname(relative);
+      while (parent !== dir && !fs.readdirSync(path.join(target, parent)).length) {
+        fs.rmdirSync(path.join(target, parent));
+        parent = path.posix.dirname(parent);
+      }
+    }
+    delete managed[relative];
   }
   return result;
 }
@@ -186,21 +215,25 @@ function main() {
   }
 
   const managed = readManifest(target);
-  const result = install(target, files, managed, { overwrite: update });
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const result = install(target, files, managed, { overwrite: update, stamp });
+  const retired = update ? removeRetired(target, files, managed, { adapters, stamp }) : { removed: 0, backedUp: [] };
+  const backedUp = [...result.backedUp, ...retired.backedUp];
   const manifest = { schemaVersion: 1, version, adapters: installedAdapters(target), managedFiles: managed };
   write(target, MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 
   console.log(`${update ? "Updated" : "Installed"} ${result.written} files in ${target}`);
+  if (retired.removed) console.log(`Removed ${retired.removed} skill files that this version no longer uses`);
   if (result.kept.length) {
     console.log(`\nKept ${result.kept.length} existing files that differ from this version:`);
     for (const file of result.kept) console.log(`  ${file}`);
     console.log("To refresh the skills, run update. Merge the other files by hand.");
   }
-  if (result.backedUp.length) {
+  if (backedUp.length) {
     console.log("\nBacked up files that were edited or not tracked by the installer:");
-    for (const file of result.backedUp) console.log(`  ${file}`);
+    for (const file of backedUp) console.log(`  ${file}`);
   }
-  const next = update ? "doctor" : "onboard";
+  const next = update ? "status" : "onboard";
   console.log("\nNext, open the theme folder in:");
   if (adapters.includes("claude")) console.log(`  Claude Code and type /${next}`);
   if (adapters.includes("codex")) console.log(`  Codex and type $${next}`);

@@ -1,24 +1,21 @@
 ---
 name: wp-theme
-description: Scaffold the classic WordPress theme foundation from the Figma design map - style.css, functions.php, inc/ setup, asset enqueueing, the fields setup (ACF Pro, Secure Custom Fields, or native) and Theme Settings, the page builder loop, header, footer, tokens, and base CSS. Use for /wp-theme, theme foundation, or the first build-plan feature.
-disable-model-invocation: true
+description: Scaffold the classic WordPress theme foundation from the Figma design map - style.css, functions.php, inc/ setup, asset enqueueing, the fields setup (ACF Pro, Secure Custom Fields, or native) and Theme Settings, the page builder loop, header, footer, tokens, and base CSS. Use when a build-plan feature or build step creates the theme foundation.
+user-invocable: false
 ---
 
 # wp-theme - build the theme foundation
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-**First action:** Before any other tool call, publish `running` to
-`blueprint/.state/run.json` using the dashboard activity contract in `AGENTS.md`,
-with command `wp-theme`.
-
 Where this sits in the workflow:
 
-    /figma  ->  /overview  ->  [wp-theme]  ->  /feature 2 ...
-                               (feature 1: the skeleton every
-                                section and CPT plugs into)
+    /figma  ->  /feature 1 + /implement  ->  /feature 2 ...
+                [wp-theme recipe: the skeleton every
+                 section and CPT plugs into]
 
-The theme foundation is normally build-plan feature 1. This skill is its recipe.
+The theme foundation is normally build-plan feature 1. This is its recipe: `/feature`
+uses it to write the spec, and `/implement` uses it to build.
 
 ## Mode
 
@@ -113,7 +110,7 @@ in `../acf/reference/acf-json.md`. `reference/tailwind.md` and
   Tailwind CLI, never at runtime.
 - Never edit files outside the theme folder.
 - Header and footer are part of this feature; page sections are not. Sections
-  are built in later features with `/section`.
+  are built in later features with the `section` recipe.
 
 ## Formatting
 

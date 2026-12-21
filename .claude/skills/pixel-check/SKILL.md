@@ -7,8 +7,8 @@ description: Compare a rendered LocalWP page or section against its Figma frame 
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-Read-only. It reports differences; `/implement` (or `/section` during a build
-step) fixes them. It never edits theme files.
+Read-only. It reports differences; `/implement` (or the `section` recipe during a
+build step) fixes them. It never edits theme files.
 
 ## Input
 

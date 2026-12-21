@@ -12,27 +12,16 @@ disable-model-invocation: true
 
 - `/check guide` or `$check guide`: generate a read-only manual walkthrough.
   Pass remaining arguments such as `latest`, a step, a path, route, or command
-  to `reference/guide.md`. Read and follow that reference only. Do not write
-  activity state, run checks or the app, edit files, update spec status, or
-  produce verification receipts.
+  to `reference/guide.md`. Read and follow that reference only. Do not run checks
+  or the app, edit files, or update spec status.
 - A natural-language request for instructions on how the user can manually test
   or review a change also selects guide mode. If the request mixes a guide with
-  agent verification, clarify which mode to run first before any activity.
+  agent verification, clarify which mode to run first.
 - `/check` or `$check`, optionally with a verification scope: verify observed
-  behavior against the spec. Follow verification startup below, then read and
-  follow `reference/verify.md` only.
+  behavior against the spec. Read and follow `reference/verify.md` only.
 
 Load only the selected reference. Do not read both references preemptively.
-Guide generation never satisfies a verification gate. The existing
-`qualityGates.regular.tryGuide` key selects `/check guide`. `manual`, `always`, and `when-user-facing` retain their
-existing behavior. `when-testable` asks guide mode to classify whether the work
-has a safe, meaningful observation path and generate a compact `## Try it now`
-section only when one exists. The separate `check` gates continue to select
-verification mode.
-
-## Verification startup (verification mode only)
-
-**First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`, with command `check`. This precedes reading the
-verification reference. Guide mode must skip this startup entirely.
+Guide generation never satisfies a verification gate.
+`../implement/reference/gates.md` says when the workflow runs each mode on its own:
+`qualityGates.regular.check` selects verification, and `qualityGates.regular.tryGuide`
+selects the guide.

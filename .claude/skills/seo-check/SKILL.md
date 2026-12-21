@@ -101,7 +101,7 @@ Read the theme, without editing, to say where each problem is fixed:
 | --- | --- |
 | `<title>` missing or duplicated | `add_theme_support( 'title-tag' )` in `inc/setup.php`; no hard-coded `<title>` in `header.php` |
 | `lang`, viewport, head tags missing | `header.php`: `language_attributes()`, viewport meta, `wp_head()` |
-| No `h1` or several | the section template parts in `template-parts/sections/`; two layouts that both output `h1` on one page; `/section` gives the `h1` only to the first section when the design says so |
+| No `h1` or several | the section template parts in `template-parts/sections/`; two layouts that both output `h1` on one page; the `section` recipe gives the `h1` only to the first section when the design says so |
 | Image `alt` missing | a hard-coded `<img>` in a template (use `wp_get_attachment_image`), or empty alt text in the **Media Library** |
 | Image size attributes, lazy hero | the template's `wp_get_attachment_image` call and its `$attrs` |
 | Placeholder links | an empty link field (content) or a template that prints `#` |

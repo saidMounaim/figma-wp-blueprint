@@ -11,20 +11,15 @@
   "git": {
     "landing": "local-merge",
     "featureBranchPrefix": "feature/",
-    "fixBranchPrefix": "fix/",
-    "rollbackBranchPrefix": "rollback/"
+    "fixBranchPrefix": "fix/"
   },
   "verification": {
     "logicTests": "when-configured",
     "uiEvidence": "required"
   },
-  "review": {
-    "independentExecution": "automatic"
-  },
   "qualityGates": {
     "regular": {
-      "audit": "manual",
-      "independentReview": "when-sensitive",
+      "audit": "when-sensitive",
       "check": "manual",
       "tryGuide": "when-testable"
     }

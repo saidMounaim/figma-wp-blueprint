@@ -2,8 +2,6 @@
 
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
-Verification activity was started by the dispatcher before loading this reference.
-
 Where this sits in the workflow:
 
     /implement  ->  [check]  ->  /complete
@@ -30,7 +28,7 @@ verify the whole current feature against every "done when" in
 ## Step 1 - build the checklist
 
 Read `blueprint/config.json` first. A missing file means the built-in defaults
-apply. If the file exists but is invalid, stop and point the user to `/doctor`.
+apply. If the file exists but is invalid, stop and point the user to `/status`.
 Configuration never grants permission to start a server or take any other action
 that the project instructions or user have not authorized.
 The quality-gate config controls automatic invocation only. An explicit `/check`

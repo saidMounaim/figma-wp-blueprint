@@ -1,6 +1,7 @@
 ---
 name: section
-description: Build one Figma section as a pixel-perfect page builder layout - editable fields (ACF Pro, Secure Custom Fields, or native), PHP template part, styles from Figma tokens (pure CSS or Tailwind), and optional vanilla JS - then pixel-check it at every breakpoint. Use for /section <figma-node-url or layout name>, or when a build step creates or changes a page section.
+description: Build one Figma section as a pixel-perfect page builder layout - editable fields (ACF Pro, Secure Custom Fields, or native), PHP template part, styles from Figma tokens (pure CSS or Tailwind), and optional vanilla JS - then pixel-check it at every breakpoint. Use when the user asks for a section or a build step creates or changes a page section.
+user-invocable: false
 ---
 
 # section - one Figma section, end to end
@@ -27,7 +28,8 @@ has several breakpoint frames, use the node IDs for each from the inventory.
 
 - The theme foundation exists: `template-parts/flexible-content.php`, plus
   `inc/acf.php` and `group_page_builder.json` (`acf-pro`, `scf`) or `inc/fields.php`
-  (`native`). If not, run `/wp-theme` first.
+  (`native`). If not, build the theme foundation feature
+  first (`/feature 1`).
 - The Figma token works (`node .claude/skills/figma/scripts/figma.mjs check`).
 
 ## Step 1 - read the design
@@ -53,10 +55,10 @@ does, this is a variant or change, not a new section: prefer a modifier field
 
 ## Step 2 - fields
 
-**`acf-pro` or `scf`:** follow `/acf` (`../acf/SKILL.md`): create `acf-json/group_section_<layout>.json`
+**`acf-pro` or `scf`:** follow `../acf/SKILL.md`: create `acf-json/group_section_<layout>.json`
 and add the layout to `group_page_builder.json`.
 
-**`native`:** follow `/fields` (`../fields/SKILL.md`): create
+**`native`:** follow `../fields/SKILL.md`: create
 `inc/fields/sections/<layout-kebab>.php`.
 
 Every editable text, image,

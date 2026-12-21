@@ -1,6 +1,7 @@
 ---
 name: cpt
-description: Register a WordPress Custom Post Type with its taxonomies, fields (ACF Pro, Secure Custom Fields, or native), and archive and single templates built from Figma. Use for /cpt <name>, adding a post type, adding a taxonomy, or when a build step needs a CPT.
+description: Register a WordPress Custom Post Type with its taxonomies, fields (ACF Pro, Secure Custom Fields, or native), and archive and single templates built from Figma. Use for adding a post type, adding a taxonomy, or when a build step needs a CPT.
+user-invocable: false
 ---
 
 # cpt - Custom Post Type with taxonomies, fields, and templates
@@ -16,7 +17,7 @@ Read `stack` in `blueprint/config.json` first (missing means `acf-pro` and `css`
 
 ## Input
 
-The CPT name, singular (`/cpt project`), optionally with taxonomies and Figma
+The CPT name, singular (`project`), optionally with taxonomies and Figma
 node URLs for the archive, single, and card. Fall back to the Content types
 section of `blueprint/design/design-system.md`.
 
@@ -40,8 +41,8 @@ Confirm these from the plan or design, and ask only when they are missing:
    `reference/cpt-example.md`: full labels with the text domain,
    `show_in_rest => true`, taxonomies in the same file, hooked on `init`.
    `functions.php` already loads every file in `inc/post-types/`.
-2. **Fields** - from the Figma single and card designs. `acf-pro` or `scf`: follow `/acf` for
-   `group_<slug>_fields.json`, located on the post type. `native`: follow `/fields`
+2. **Fields** - from the Figma single and card designs. `acf-pro` or `scf`: follow `../acf/SKILL.md` for
+   `group_<slug>_fields.json`, located on the post type. `native`: follow `../fields/SKILL.md`
    for `inc/fields/post-types/<slug>.php`.
 3. **Card component** - `template-parts/components/<slug>-card.php` plus
    `assets/css/components/<slug>-card.css` (`css` only), from the Figma card node. Used by the

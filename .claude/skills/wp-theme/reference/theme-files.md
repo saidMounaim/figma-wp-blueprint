@@ -1,6 +1,6 @@
 # Theme file templates
 
-Starting points for `/wp-theme`. Replace `{prefix}`, `{text-domain}`, and
+Starting points for the `wp-theme` recipe. Replace `{prefix}`, `{text-domain}`, and
 `{Theme Name}`. `blueprint/context/coding-standards.md` wins on any conflict.
 
 Written for `acf-pro` or `scf`, and `css`. For `native`, load `fields` instead of `acf` in
