@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: Set up a new figma-wp-blueprint theme project after copying the workflow files into a LocalWP theme folder - confirm Git, LocalWP site, theme identity, ACF Pro, Figma token, browser automation, PHP CLI, commands, and review preferences. Use for /onboard or what to do after installing the workflow.
+description: Set up a new figma-wp-blueprint theme project after copying the workflow files into a LocalWP theme folder - confirm Git, LocalWP site, theme identity, field and styling choices, Figma token, browser automation, PHP CLI, commands, and review preferences. Use for /onboard or what to do after installing the workflow.
 disable-model-invocation: true
 ---
 
@@ -51,7 +51,35 @@ Write these into the Project identity section of
 `<prefix>_`, and `http://<site>.local` placeholders) and the Commands section of
 `AGENTS.md`.
 
-## Step 2 - environment checks
+## Step 2 - stack choices
+
+Read `blueprint/config.json` (invalid -> stop and show the key). Ask both questions
+together unless the user already answered them. Recommend `acf-pro` when the ACF
+Pro plugin folder exists, otherwise `scf`.
+
+1. **Editable fields** -> `stack.fields`
+   - `acf-pro`: ACF Pro builds the editing screens. Needs a license; best for
+     complex content such as nested repeaters and relationships.
+   - `scf`: Secure Custom Fields, the free WordPress.org fork of ACF. Same features and
+     same theme code as `acf-pro`.
+   - `native`: no plugin. A small field engine in the theme gives the same section
+     builder, Theme Settings, and CPT fields, with simpler field types.
+
+   ACF Free is not enough for any option. Replace it with `scf`, or use `native`.
+2. **Styling** -> `stack.styling`
+   - `css`: pure CSS, one file per section, no build step.
+   - `tailwind`: Tailwind CSS v4 utilities. Needs npm and a build command.
+
+Write the answers to `stack`, preserving every other key. If the theme already has
+sections or saved content, do not switch a value: say it needs a planned migration.
+The exception is `acf-pro` and `scf`: they share the JSON format and stored data, so
+the user can back up the database, swap the plugin, and check the pages.
+
+When `coding-standards.md` has no `## Stack` table (a project from an older
+version) and the choice is not `acf-pro` or `scf` with `css`, show the lines that contradict
+the choice, such as "no Tailwind", and update them with approval.
+
+## Step 3 - environment checks
 
 Check each and report a table of `ok`, `missing`, or `ask user`:
 
@@ -59,14 +87,16 @@ Check each and report a table of `ok`, `missing`, or `ask user`:
 | --- | --- |
 | PHP CLI | `php -v`. If missing, tell the user to run the coding agent from LocalWP's **Open site shell**, or add LocalWP's PHP to `PATH`. |
 | `WP_DEBUG` | read `wp-config.php`: `WP_DEBUG`, `WP_DEBUG_LOG` true locally; suggest `WP_DEBUG_DISPLAY` false so notices go to `wp-content/debug.log`. Show the lines; edit only with approval. |
-| ACF Pro | `wp-content/plugins/advanced-custom-fields-pro/` exists. Active state needs the user or WP-CLI (`wp plugin list` in the site shell). |
+| ACF Pro (only `acf-pro`) | `wp-content/plugins/advanced-custom-fields-pro/` exists. Active state needs the user or WP-CLI (`wp plugin list` in the site shell). |
+| Secure Custom Fields (only `scf`) | `wp-content/plugins/secure-custom-fields/` exists. If missing: **Plugins > Add New Plugin**, search for it, install, and activate. Deactivate ACF first; the two cannot run together. |
+| npm (only `tailwind`) | `npm -v`. |
 | Figma token | `node .claude/skills/figma/scripts/figma.mjs check`. If missing: create a personal access token at figma.com > Settings > Security (scope: file content, read-only) and have the user add `FIGMA_TOKEN=...` to `.env` themselves. Never ask them to paste the token in chat. |
 | Browser automation | a browser MCP (for example Playwright) is available. If not: `claude mcp add playwright -- npx @playwright/mcp@latest` (Claude Code) or `codex mcp add playwright -- npx @playwright/mcp@latest` (Codex). Needed by `/pixel-check` and `/check`. |
 | Site loads | fetch the local URL; if it fails, ask the user to start the site in LocalWP. |
 
 Never install plugins or MCP servers yourself; give the exact command.
 
-## Step 3 - commands
+## Step 4 - commands
 
 Update the Commands section of `AGENTS.md` with the real local URL, admin URL,
 debug log path, and confirm the `Verify` command runs in this shell (it needs
@@ -74,7 +104,11 @@ debug log path, and confirm the `Verify` command runs in this shell (it needs
 equivalent PowerShell command and test it). A `Verify` run on a folder with no
 PHP yet passes by printing nothing.
 
-## Step 4 - ignore rules
+With `stack.styling: tailwind`, add `npm run build &&` to the front of `Verify` and
+list `npm run dev` (watch) and `npm run build`. They start working when `/wp-theme`
+creates `package.json`, so test the rest of `Verify` without that prefix now.
+
+## Step 5 - ignore rules
 
 Create or update `.gitignore` in the theme folder, preserving entries:
 
@@ -94,9 +128,9 @@ Ask whether the workflow files are committed with the theme (recommended for
 teams) or kept local. For local-only, also ignore `.claude/`, `.agents/`,
 `blueprint/`, `CLAUDE.md`, and `AGENTS.md`.
 
-## Step 5 - review style and gates
+## Step 6 - review style and gates
 
-Read `blueprint/config.json` (invalid -> stop and show the key). Ask one
+Ask one
 **Implementation style** question unless already chosen:
 
 1. **Efficient (Recommended)** - one review packet per feature:
@@ -108,9 +142,9 @@ Mention, without asking, that `qualityGates.regular.check` can be set to
 `always` to require a browser check of every feature, and `audit` to
 `when-sensitive` to audit forms and handlers automatically.
 
-## Step 6 - hand off
+## Step 7 - hand off
 
-Report: theme identity, environment table, files changed, config choices,
+Report: theme identity, stack choices, environment table, files changed, config choices,
 anything still missing. Then the next command:
 
 ```text
@@ -119,7 +153,8 @@ anything still missing. Then the next command:
 
 ## Rules
 
-- Never install WordPress, plugins, starter themes, or npm packages.
+- Never install WordPress, plugins, starter themes, or npm packages. `/wp-theme`
+  installs Tailwind later, inside an approved spec.
 - Never edit `wp-config.php` or anything outside the theme folder without
   explicit approval for that exact change.
 - Planning docs are user-owned; onboarding only touches setup files.

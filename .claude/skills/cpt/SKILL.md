@@ -1,6 +1,6 @@
 ---
 name: cpt
-description: Register a WordPress Custom Post Type with its taxonomies, ACF field group, and archive and single templates built from Figma. Use for /cpt <name>, adding a post type, adding a taxonomy, or when a build step needs a CPT.
+description: Register a WordPress Custom Post Type with its taxonomies, fields (ACF Pro, Secure Custom Fields, or native), and archive and single templates built from Figma. Use for /cpt <name>, adding a post type, adding a taxonomy, or when a build step needs a CPT.
 ---
 
 # cpt - Custom Post Type with taxonomies, fields, and templates
@@ -10,6 +10,9 @@ description: Register a WordPress Custom Post Type with its taxonomies, ACF fiel
 A recipe skill. Inside an active spec, `/implement` follows it for CPT steps. Run
 directly with no active spec, it does the work as direct work and says no spec is
 logging it; for planned work prefer `/feature` first.
+
+Read `stack` in `blueprint/config.json` first (missing means `acf-pro` and `css`). With
+`tailwind`, templates use utilities and there is no component CSS file.
 
 ## Input
 
@@ -37,24 +40,25 @@ Confirm these from the plan or design, and ask only when they are missing:
    `reference/cpt-example.md`: full labels with the text domain,
    `show_in_rest => true`, taxonomies in the same file, hooked on `init`.
    `functions.php` already loads every file in `inc/post-types/`.
-2. **Fields** - follow `/acf` for `group_<slug>_fields.json`, located on the post
-   type, from the Figma single and card designs.
+2. **Fields** - from the Figma single and card designs. `acf-pro` or `scf`: follow `/acf` for
+   `group_<slug>_fields.json`, located on the post type. `native`: follow `/fields`
+   for `inc/fields/post-types/<slug>.php`.
 3. **Card component** - `template-parts/components/<slug>-card.php` plus
-   `assets/css/components/<slug>-card.css`, from the Figma card node. Used by the
+   `assets/css/components/<slug>-card.css` (`css` only), from the Figma card node. Used by the
    archive and by any section that lists this CPT.
 4. **Archive** - `archive-<slug>.php` (and `taxonomy-<tax>.php` when the term
    pages differ) from the Figma archive node: main loop, card component,
    `the_posts_pagination()`. Set `posts_per_page` with a `pre_get_posts` hook in
    the CPT file when it differs from the Reading setting.
 5. **Single** - `single-<slug>.php` from the Figma single node, reading the CPT
-   fields with `get_field()`.
+   fields with `get_field()` (`native`: `{prefix}_field()`).
 6. **Sections that list the CPT** (for example "latest projects") query with
    `WP_Query` using explicit `posts_per_page`, `no_found_rows => true` when there
    is no pagination, and `wp_reset_postdata()`.
 7. **Permalinks** - tell the user to flush once: **Settings > Permalinks > Save**.
    Never call `flush_rewrite_rules()` on every load.
-8. **Verify** - `Verify` command, then ask the user to add 3 sample posts (give
-   them the Figma content to paste), load the archive and a single page, check
+8. **Verify** - `Verify` command, then follow `/seed` (`../seed/SKILL.md`) to add 3
+   sample posts with the Figma content, load the archive and a single page, check
    `debug.log`, and run `/pixel-check` on archive, single, and card.
 
 ## Rules

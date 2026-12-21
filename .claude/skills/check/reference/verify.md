@@ -51,8 +51,8 @@ type:
 - **WordPress site** - the LocalWP site must be running; if the local URL does
   not load, ask the user to start it in LocalWP (never start servers yourself).
   Drive a real browser (for example the Playwright MCP) to the relevant pages,
-  archives, and singles. Check the admin edit screens show the expected ACF
-  fields and options page. Read `wp-content/debug.log` before and after: any new
+  archives, and singles. Check the admin edit screens show the expected
+  fields and Theme Settings page. Read `wp-content/debug.log` before and after: any new
   notice, warning, or fatal from the theme is a fail.
 - **Visual claims** - run `/pixel-check` at every designed breakpoint and use
   its report as the evidence.

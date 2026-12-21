@@ -18,9 +18,13 @@ theme:
 - **Design:** Figma URLs, read through the Figma REST API by a local helper
   script (no MCP server needed)
 - **Theme:** classic PHP theme, no page builder
-- **Fields:** ACF Pro (Flexible Content page builder, options page, CPT fields)
+- **Fields:** `stack.fields` in `blueprint/config.json`: `acf-pro` (Flexible
+  Content page builder, options page, CPT fields), `scf` (the same with the free
+  Secure Custom Fields plugin), or `native` (the same editing
+  model from a small field engine inside the theme, no plugin)
 - **Content types:** Custom Post Types and taxonomies registered in the theme
-- **Styling:** pure CSS with custom properties extracted from Figma
+- **Styling:** `stack.styling`: `css` (pure CSS with custom properties) or
+  `tailwind` (Tailwind CSS v4), both from tokens extracted from Figma
 - **Behavior:** vanilla JavaScript, no jQuery
 - **Local environment:** LocalWP
 
@@ -76,6 +80,10 @@ Configuration can make review or verification stricter and can tune branch
 names. It never grants permission to commit, merge, push, deploy, publish, send,
 delete data, waive a failing check, or accept a finding.
 
+`stack.fields` (`acf-pro`, `scf`, or `native`) and `stack.styling` (`css` or `tailwind`)
+select the recipes. A missing `stack` means `acf-pro` and `css`. `/onboard` sets
+them; changing them after sections exist is a migration, not a setting.
+
 `qualityGates.regular` controls automatic audit, independent-review, check, and
 try-guide behavior. Independent review defaults to `when-sensitive`; audit and
 check default to `manual`; try guide defaults to `when-testable`.
@@ -106,21 +114,22 @@ unrelated.
 then per feature:
 /feature  ->  /implement  ->  /pixel-check  ->  /check  ->  /audit current  ->  /complete
 (spec)        (uses /section,   (vs Figma)      (behavior)   (WP security +     (archive +
-               /acf, /cpt)                                     quality)          commit)
+               /acf or /fields,                                quality)          commit)
+               /cpt)
 ```
 
-1. `/onboard` confirms LocalWP, the theme folder, ACF Pro, and the Figma token,
-   then fills in project identity and commands.
+1. `/onboard` confirms LocalWP, the theme folder, and the Figma token, asks for
+   the field and styling choices, then fills in project identity and commands.
 2. `/figma <url>` reads the design and writes `blueprint/design/design-system.md`
    (tokens, breakpoints, fonts, section inventory, CPT candidates) plus reference
    screenshots. It proposes the build plan.
 3. You review `blueprint/project-plan.md` and `blueprint/build-plan.md`, then run
    `/overview`.
 4. Feature 1 is normally `/wp-theme`: the theme skeleton, tokens, header, footer,
-   and the Flexible Content page builder.
+   and the page builder.
 5. Each later feature is a page, a set of sections, or a CPT. `/implement` uses
-   the `/section`, `/acf`, and `/cpt` recipes for those steps.
-6. `/pixel-check` compares the built page with Figma at every breakpoint before
+   the `/section`, `/acf` or `/fields`, and `/cpt` recipes for those steps.
+6. `/seed` puts the Figma copy and images on the page. `/pixel-check` compares the built page with Figma at every breakpoint before
    `/complete`.
 
 ### Skills
@@ -131,11 +140,16 @@ then per feature:
   breakpoints, fonts, assets, and a section inventory into
   `blueprint/design/`, and propose build-plan items
 - `wp-theme` - scaffold the classic theme skeleton: `style.css`, `functions.php`,
-  `inc/`, enqueue, ACF setup, page builder loop, header, footer, base CSS
-- `section` - build one Figma section as a Flexible Content layout: ACF clone
-  group, template part, scoped CSS, and optional vanilla JS
+  `inc/`, enqueue, fields setup, page builder loop, header, footer, base CSS
+- `section` - build one Figma section as a page builder layout: fields, template
+  part, styles, and optional vanilla JS
 - `acf` - create or change ACF field groups as local JSON in `acf-json/`
+  (`stack.fields: acf-pro` or `scf`)
+- `fields` - create or change plugin-free fields in `inc/fields/`
+  (`stack.fields: native`)
 - `cpt` - register a Custom Post Type with its taxonomies, templates, and fields
+- `seed` - fill the local site with the Figma copy, images, menus, and settings
+  from `blueprint/seed/*.json`, leaving edited content alone
 - `pixel-check` - compare the rendered LocalWP page with the Figma frame at each
   breakpoint and report measured differences, read-only
 - `seo-check` - check rendered pages (all, one post type, or specific pages)
@@ -179,8 +193,8 @@ Commands with meaningful progress should write it when the state directory
 exists: `onboard`, `overview`, `figma`, `wp-theme`, `feature`, `fix`,
 `rollback`, `implement`, `debug`, `check`, `audit`, and `complete`. Short
 orientation and recipe commands (`explore`, `brief`, `status`, `doctor`,
-`section`, `acf`, `cpt`, `pixel-check`, `seo-check`, and `check guide`) do not
-write activity state.
+`section`, `acf`, `fields`, `cpt`, `seed`, `pixel-check`, `seo-check`, and
+`check guide`) do not write activity state.
 
 Writing the initial activity record is the first action of a tracked command.
 Never create or edit `run.json` directly. From the project root, use:
@@ -205,7 +219,10 @@ boundaries.
 
 - **LocalWP** with the site running and `WP_DEBUG`, `WP_DEBUG_LOG`, and
   `WP_DEBUG_DISPLAY` set in `wp-config.php` for local development
-- **ACF Pro** installed and active on the local site
+- **ACF Pro** (`stack.fields: acf-pro`) or **Secure Custom Fields** (`scf`) installed
+  and active on the local site, never both. ACF Free is not enough: it has no Flexible Content,
+  Repeater, Clone, or options page
+- **npm** only with `stack.styling: tailwind`
 - **Figma personal access token** (one-time): figma.com > Settings > Security >
   Personal access tokens, scope **File content: read-only**. Put it in `.env` at
   the theme root as `FIGMA_TOKEN=...` (`.env` is git-ignored). After that, every
@@ -213,6 +230,7 @@ boundaries.
   `node .claude/skills/figma/scripts/figma.mjs` (Node 18+, no dependencies);
   run it with `check` to test the token. The Figma account that owns the token
   needs view access to the file.
+- **WP-CLI** for `/seed`, included in LocalWP's **Open site shell**
 - **Browser automation** for `/pixel-check` and `/check`, such as the Playwright
   MCP server: `claude mcp add playwright -- npx @playwright/mcp@latest`
   in Claude Code, or `codex mcp add playwright -- npx @playwright/mcp@latest` in
@@ -230,10 +248,13 @@ Set by `/onboard` for the real site. Defaults:
 - Local site: `http://<site>.local` (start it from the LocalWP app)
 - Admin: `http://<site>.local/wp-admin`
 - Debug log: `../../debug.log` (relative to the theme folder)
-- Verify: `find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" -print0 | xargs -0 -n1 php -l | grep -v "No syntax errors"; for f in acf-json/*.json; do php -r "json_decode(file_get_contents('$f')); exit(json_last_error() ? 1 : 0);" || echo "Invalid JSON: $f"; done`
-  (passes when it prints nothing)
+- Verify: `find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" -print0 | xargs -0 -n1 php -l | grep -v "No syntax errors"; find acf-json -name "*.json" 2>/dev/null | while read -r f; do php -r "json_decode(file_get_contents('$f')); exit(json_last_error() ? 1 : 0);" || echo "Invalid JSON: $f"; done`
+  (passes when it prints no error). With `stack.styling: tailwind`, `/onboard` adds
+  `npm run build &&` to the front
 - Package theme: zip the theme folder excluding `AGENTS.md`, `CLAUDE.md`,
-  `.claude/`, `.agents/`, `blueprint/`, `.env`, and `.git/`
+  `.claude/`, `.agents/`, `blueprint/`, `.env`, `.git/`, and with Tailwind also
+  `node_modules/`, `package.json`, `package-lock.json`, and `assets/css/src/`
 
-There is no unit test runner and no build step. See the Testing section of
+There is no unit test runner. The only build step is the Tailwind CLI, when
+`stack.styling` is `tailwind`. See the Testing section of
 `blueprint/context/coding-standards.md` for the evidence each step needs.

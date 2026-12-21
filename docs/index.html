@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>figma-wp-blueprint</title>
-<meta name="description" content="Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme: ACF Pro Flexible Content, Custom Post Types, pure CSS, vanilla JS, LocalWP.">
+<meta name="description" content="Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme: ACF Pro, Secure Custom Fields, or native fields, pure CSS or Tailwind CSS, Custom Post Types, vanilla JS, LocalWP.">
 <meta property="og:title" content="figma-wp-blueprint">
 <meta property="og:description" content="From a Figma URL to a pixel-perfect custom WordPress theme, built with Claude Code or Codex.">
 <meta property="og:type" content="website">
@@ -277,12 +277,12 @@ pre.code .f { color: #F5B97F; }
       <div>
         <p class="eyebrow">Claude Code and Codex skills for WordPress</p>
         <h1>Figma frame in.<br><span class="out">Custom WordPress theme out.</span></h1>
-        <p class="lede">Paste a Figma URL. Your coding agent extracts the design tokens, builds every section as an ACF Flexible Content layout, and measures the result against Figma at each breakpoint before anything is merged.</p>
+        <p class="lede">Paste a Figma URL. Your coding agent extracts the design tokens, builds every section as an editable page-builder layout, and measures the result against Figma at each breakpoint before anything is merged.</p>
         <div class="cta-row">
           <a class="btn" href="https://github.com/saidMounaim/figma-wp-blueprint">Get it on GitHub</a>
           <a class="btn btn--ghost" href="#setup">Set up a project</a>
         </div>
-        <p class="stack-line">ACF Pro · Custom Post Types · pure CSS · vanilla JS · LocalWP</p>
+        <p class="stack-line">ACF Pro, SCF, or no plugin · pure CSS or Tailwind · Custom Post Types · vanilla JS</p>
       </div>
 
       <div class="frame" aria-label="Illustration: a Figma frame with measurement redlines">
@@ -317,7 +317,7 @@ pre.code .f { color: #F5B97F; }
       <div class="block__head">
         <p class="eyebrow">How it works</p>
         <h2>One Figma section becomes one layout, with the same name everywhere</h2>
-        <p>Every section in the design is built the same way: an ACF field group, a page-builder layout, a PHP template part, scoped CSS, and JavaScript only when the section actually moves. Editors add sections in wp-admin; nothing is hard-coded to a page.</p>
+        <p>Every section in the design is built the same way: editable fields, a page-builder layout, a PHP template part, styles, and JavaScript only when the section actually moves. Editors add sections in wp-admin; nothing is hard-coded to a page. Shown here with ACF and pure CSS; you can choose plugin-free fields and Tailwind CSS instead.</p>
       </div>
       <div class="map">
         <div class="node">
@@ -353,7 +353,7 @@ pre.code .f { color: #F5B97F; }
         <div>
           <h3>Set up <small>once per site</small></h3>
           <ol class="steps">
-            <li><code>/onboard</code><p>Checks the theme folder, Git, PHP, ACF Pro, and your Figma token. Sets the theme name, slug, and prefix.</p></li>
+            <li><code>/onboard</code><p>Checks the theme folder, Git, PHP, and your Figma token. Asks for ACF Pro, Secure Custom Fields, or native fields, and pure CSS or Tailwind. Sets the theme name, slug, and prefix.</p></li>
             <li><code>/figma &lt;url&gt;</code><p>Reads colors, type, spacing, breakpoints, and sections. Proposes a build plan.</p></li>
             <li><code>/overview</code><p>Turns the approved plan into a numbered feature list.</p></li>
             <li><code>/wp-theme</code><p>Feature 1: theme skeleton, tokens, header, footer, and the page builder.</p></li>
@@ -363,7 +363,7 @@ pre.code .f { color: #F5B97F; }
           <h3>Build <small>repeat per feature</small></h3>
           <ol class="steps">
             <li><code>/feature</code><p>Writes the spec for the next item, such as "Home page sections" or a post type.</p></li>
-            <li><code>/implement</code><p>Builds it in small reviewed steps using the <code>/section</code>, <code>/acf</code>, and <code>/cpt</code> recipes.</p></li>
+            <li><code>/implement</code><p>Builds it in small reviewed steps using the <code>/section</code>, <code>/acf</code> or <code>/fields</code>, and <code>/cpt</code> recipes.</p></li>
             <li><code>/pixel-check</code><p>Measures the local page against Figma at every breakpoint.</p></li>
             <li><div><code>/check</code> <span class="opt">optional</span></div><p>Proves the spec's done-when criteria in the running site.</p></li>
             <li><div><code>/audit current</code> <span class="opt">optional</span></div><p>Reviews escaping, sanitizing, nonces, queries, and performance.</p></li>
@@ -419,11 +419,11 @@ pre.code .f { color: #F5B97F; }
         </div>
         <ul class="rules">
           <li><strong>Classic PHP theme</strong><p>Template parts and <code>get_template_part()</code>. Any WordPress developer can read it.</p></li>
-          <li><strong>Tokens from Figma</strong><p>Colors, type, and spacing live in <code>assets/css/variables.css</code>. Section CSS uses only those custom properties.</p></li>
+          <li><strong>Tokens from Figma</strong><p>Colors, type, and spacing become CSS custom properties, or your Tailwind theme. Sections use only those values.</p></li>
           <li><strong>Safe by default</strong><p>Output is escaped, input is sanitized, forms use nonces, and queries are reviewed in <code>/audit</code>.</p></li>
-          <li><strong>Fields in version control</strong><p>ACF field groups are saved as JSON in <code>acf-json/</code> and committed with the code.</p></li>
+          <li><strong>Fields in version control</strong><p>Fields are defined in theme files, as ACF JSON or PHP, and committed with the code.</p></li>
         </ul>
-        <div class="nos"><span>page builder</span><span>CSS framework</span><span>jQuery</span><span>build step</span></div>
+        <div class="nos"><span>page builder plugin</span><span>starter theme</span><span>jQuery</span></div>
       </div>
       <pre class="code" aria-label="Excerpt of template-parts/sections/hero.php"><span class="c">// template-parts/sections/hero.php</span>
 <span class="k">$heading</span> = <span class="f">get_sub_field</span>( 'heading' );
@@ -456,10 +456,12 @@ pre.code .f { color: #F5B97F; }
           <h3>WordPress</h3>
           <dl class="skill-list">
             <div><dt>/figma &lt;url&gt;</dt><dd>Extract tokens, breakpoints, fonts, sections, and post type candidates</dd></div>
-            <div><dt>/wp-theme</dt><dd>Theme foundation: setup, enqueue, ACF, page builder, header, footer</dd></div>
-            <div><dt>/section</dt><dd>One Figma section as a Flexible Content layout</dd></div>
-            <div><dt>/acf</dt><dd>Create or change field groups as JSON in <code>acf-json/</code></dd></div>
+            <div><dt>/wp-theme</dt><dd>Theme foundation: setup, enqueue, fields, page builder, header, footer</dd></div>
+            <div><dt>/section</dt><dd>One Figma section as a page-builder layout</dd></div>
+            <div><dt>/acf</dt><dd>Create or change ACF field groups as JSON in <code>acf-json/</code></dd></div>
+            <div><dt>/fields</dt><dd>Create or change plugin-free fields in <code>inc/fields/</code></dd></div>
             <div><dt>/cpt &lt;name&gt;</dt><dd>Custom Post Type with taxonomies, fields, archive, and single templates</dd></div>
+            <div><dt>/seed</dt><dd>Fill the local site with the Figma copy, images, and menus</dd></div>
             <div><dt>/pixel-check</dt><dd>Measure the local page against Figma and report differences</dd></div>
             <div><dt>/seo-check</dt><dd>Check titles, descriptions, headings, alt text, and links on every page or just one</dd></div>
           </dl>
@@ -488,7 +490,7 @@ pre.code .f { color: #F5B97F; }
           <h2>Start a project in five steps</h2>
         </div>
         <ol class="steps">
-          <li><div>Create a site in LocalWP and activate ACF Pro.<small>Turn on <code>WP_DEBUG_LOG</code> so the workflow can read PHP notices.</small></div></li>
+          <li><div>Create a site in LocalWP. Activate ACF Pro or the free Secure Custom Fields plugin, or skip both.<small>Turn on <code>WP_DEBUG_LOG</code> so the workflow can read PHP notices.</small></div></li>
           <li><div>Create an empty theme folder and install the workflow files into it.
             <div class="clone">
               <pre id="clone-cmd">cd "wp-content/themes/your-theme"
@@ -504,7 +506,7 @@ npx figma-wp-blueprint init</pre>
         <h3 style="margin-bottom:14px">Requirements</h3>
         <ul class="reqs">
           <li><span>LocalWP</span><span>local WordPress 6.5+</span></li>
-          <li><span>ACF Pro</span><span>Flexible Content, clone fields</span></li>
+          <li><span>ACF Pro or SCF</span><span>optional, or use native fields</span></li>
           <li><span>Claude Code or Codex</span><span>CLI or VS Code extension</span></li>
           <li><span>Node.js 18+</span><span>Figma helper script</span></li>
           <li><span>PHP CLI</span><span><code>php -l</code> syntax checks</span></li>

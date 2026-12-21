@@ -40,6 +40,31 @@ test("init installs both tools by default", (t) => {
   assert.doesNotMatch(codexFigma, /\.claude\/skills\/figma/);
 });
 
+// Projects from before the stack setting have no "stack" key, so these defaults must match the skills.
+test("init ships the default stack and the native field engine", (t) => {
+  const dir = temp(t);
+  ok("init", dir);
+  const config = JSON.parse(fs.readFileSync(path.join(dir, "blueprint/config.json"), "utf8"));
+  assert.deepEqual(config.stack, { fields: "acf-pro", styling: "css" });
+  for (const root of [".claude", ".agents"]) {
+    for (const file of ["fields.php", "fields.js", "fields.css"]) {
+      assert.ok(fs.existsSync(path.join(dir, root, "skills/fields/assets", file)), `${root} ${file}`);
+    }
+  }
+});
+
+const hasPhp = spawnSync("php", ["-v"]).status === 0;
+test("the native field engine is valid PHP once placeholders are replaced", { skip: !hasPhp }, (t) => {
+  const source = fs.readFileSync(new URL("../.claude/skills/fields/assets/fields.php", import.meta.url), "utf8");
+  const file = path.join(temp(t), "fields.php");
+  fs.writeFileSync(
+    file,
+    source.replaceAll("{prefix}", "acme").replaceAll("{PREFIX}", "ACME").replaceAll("{text-domain}", "acme")
+  );
+  const lint = spawnSync("php", ["-l", file], { encoding: "utf8" });
+  assert.equal(lint.status, 0, lint.stdout + lint.stderr);
+});
+
 test("Codex-only install has no paths to missing Claude skills", (t) => {
   const dir = temp(t);
   ok("init", dir, "--codex");

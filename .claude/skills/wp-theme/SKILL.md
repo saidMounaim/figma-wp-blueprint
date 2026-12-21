@@ -1,6 +1,6 @@
 ---
 name: wp-theme
-description: Scaffold the classic WordPress theme foundation from the Figma design map - style.css, functions.php, inc/ setup, asset enqueueing, ACF local JSON and options page, the Flexible Content page builder loop, header, footer, tokens, and base CSS. Use for /wp-theme, theme foundation, or the first build-plan feature.
+description: Scaffold the classic WordPress theme foundation from the Figma design map - style.css, functions.php, inc/ setup, asset enqueueing, the fields setup (ACF Pro, Secure Custom Fields, or native) and Theme Settings, the page builder loop, header, footer, tokens, and base CSS. Use for /wp-theme, theme foundation, or the first build-plan feature.
 disable-model-invocation: true
 ---
 
@@ -32,6 +32,19 @@ The theme foundation is normally build-plan feature 1. This skill is its recipe.
 - **Theme already has `style.css` and `functions.php`**: do not overwrite. Report
   what exists, and propose only the missing pieces as a spec.
 
+## Stack
+
+Read `stack` in `blueprint/config.json` first (missing means `acf-pro` and `css`). The
+build steps below are written for those defaults. Replace the marked steps:
+
+- `stack.fields: scf` -> no change. Secure Custom Fields runs the same ACF steps.
+- `stack.fields: native` -> step 3 and the loop in step 4 come from
+  `../fields/reference/native-fields.md`. No ACF check, no `acf-json/`.
+- `stack.styling: tailwind` -> step 2 comes from `reference/tailwind.md`. The header
+  and footer use utilities.
+
+Write only the chosen variant into the spec.
+
 ## Prerequisites
 
 Stop and name the missing item when any is absent:
@@ -40,8 +53,9 @@ Stop and name the missing item when any is absent:
   `coding-standards.md` (no `<theme-slug>` placeholder left)
 - `blueprint/design/design-system.md` and `blueprint/design/tokens.css` exist
   (run `/figma <url>` first)
-- ACF Pro is active on the local site (ask the user to confirm when you cannot
-  check)
+- `acf-pro`: ACF Pro is active on the local site. `scf`: Secure Custom Fields is
+  active. Never both. Ask the user to confirm when you cannot check
+- `tailwind` only: `npm -v` works
 
 ## Build steps (spec template)
 
@@ -61,12 +75,19 @@ notices.
    visually-hidden and focus utilities), `inc/enqueue.php`.
    *Done when:* the browser shows the Figma fonts and body styles and both files
    load with `filemtime` versions.
+   **Tailwind:** create `package.json`, install the two packages, copy the tokens to
+   `assets/css/src/tokens.css`, write `assets/css/src/theme.css`, enqueue the
+   compiled `assets/css/theme.css`. *Done when:* `npm run build` succeeds and the
+   browser shows the Figma fonts and body styles.
 3. **ACF setup** - `inc/acf.php` (local JSON save/load to `acf-json/`, `Theme
-   Settings` options page, admin notice when ACF Pro is missing), the
+   Settings` options page, admin notice when the fields plugin is missing), the
    `group_theme_settings` field group for header and footer data, and
    `group_page_builder` with an empty `page_sections` Flexible Content field.
    *Done when:* Theme Settings appears in the admin and pages show an empty
    Sections field.
+   **Native:** copy the engine files, write `inc/fields/theme-settings.php` for header
+   and footer data, and create an empty `inc/fields/sections/`. *Done when:* Theme
+   Settings saves and reloads a value and pages show the Sections box.
 4. **Page builder loop** - `page.php` and `template-parts/flexible-content.php`
    that render each layout from `template-parts/sections/<layout>.php`.
    *Done when:* a page with no sections renders header and footer only, without
@@ -80,14 +101,16 @@ notices.
    breakpoint.
 
 Templates for these files are in `reference/theme-files.md`. ACF JSON shapes are
-in `../acf/reference/acf-json.md`. Replace every `{prefix}`, `{text-domain}`, and
+in `../acf/reference/acf-json.md`. `reference/tailwind.md` and
+`../fields/reference/native-fields.md` override them for their stack choice. Replace every `{prefix}`, `{text-domain}`, and
 `{Theme Name}` placeholder with the project values.
 
 ## Rules
 
 - Follow `blueprint/context/coding-standards.md` exactly; it wins over the
   reference templates when they disagree.
-- No starter theme, no `_s` download, no page builder plugin, no npm.
+- No starter theme, no `_s` download, no page builder plugin. npm is used only for the
+  Tailwind CLI, never at runtime.
 - Never edit files outside the theme folder.
 - Header and footer are part of this feature; page sections are not. Sections
   are built in later features with `/section`.

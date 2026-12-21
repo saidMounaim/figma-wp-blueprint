@@ -1,6 +1,6 @@
 ---
 name: acf
-description: Create or change ACF Pro field groups as local JSON in the theme's acf-json folder - section clone groups, the Flexible Content page builder, options page fields, and CPT fields - with deterministic keys and matching template reads. Use for /acf, adding fields, editing a field group, or when a build step needs ACF fields.
+description: Create or change ACF Pro or Secure Custom Fields field groups as local JSON in the theme's acf-json folder - section clone groups, the Flexible Content page builder, options page fields, and CPT fields - with deterministic keys and matching template reads. Use for /acf, adding fields, editing a field group, or when a build step needs ACF fields.
 ---
 
 # acf - field groups as local JSON
@@ -10,6 +10,10 @@ description: Create or change ACF Pro field groups as local JSON in the theme's 
 A recipe skill. Inside an active spec, `/implement` uses it for steps that add or
 change fields. Run directly, it makes the requested field change as small
 direct work and says that no spec is logging it.
+
+Read `stack.fields` in `blueprint/config.json` first. When it is `native`, stop and
+use `/fields` instead. A missing value means `acf-pro`. `scf` (Secure Custom Fields)
+uses the same JSON, functions, and steps; its admin menu is named **SCF**.
 
 ## Input
 

@@ -1,5 +1,9 @@
 {
   "schemaVersion": 1,
+  "stack": {
+    "fields": "acf-pro",
+    "styling": "css"
+  },
   "workflow": {
     "stepReview": "feature",
     "checkpointCommits": "disabled"

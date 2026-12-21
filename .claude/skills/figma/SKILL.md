@@ -25,7 +25,7 @@ code. Its outputs:
 - `blueprint/design/design-system.md` - tokens, breakpoints, fonts, section
   inventory, CPT candidates, global settings, Figma node index
 - `blueprint/design/tokens.css` - the tokens as CSS custom properties, ready for
-  `/wp-theme` to copy into `assets/css/variables.css`
+  `/wp-theme` to copy into the theme
 - `blueprint/reference/*.png` - reference renders of pages and sections
 - proposed edits to `blueprint/project-plan.md` and `blueprint/build-plan.md`,
   applied only after approval
@@ -77,13 +77,13 @@ second run with another URL adds to the existing map instead of replacing it.
    layer name.
 4. Detect **repeats**: the same section on several pages, or the same component
    (card, button, badge; `INSTANCE` nodes of one component). Repeated sections
-   become one Flexible Content layout; repeated components become
+   become one page builder layout; repeated components become
    `template-parts/components/`.
 5. Detect **CPT candidates**: repeated content items with their own detail page
    or listing (lawyers, practice areas, news, projects, team, testimonials).
    Note their visible fields.
 6. Detect **global parts**: header, footer, navigation. Their editable content
-   goes to the ACF options page.
+   goes to the Theme Settings page.
 
 ## Step 2 - extract tokens
 
@@ -107,6 +107,10 @@ second run with another URL adds to the existing map instead of replacing it.
 Write `blueprint/design/tokens.css` as one `:root` block grouped by colors, fonts,
 type, spacing, radii, shadows, layout, with breakpoints listed in a comment at the
 top (custom properties cannot be used in media queries).
+
+When `stack.styling` in `blueprint/config.json` is `tailwind`, write an `@theme` block
+instead, using the names in `../wp-theme/reference/tailwind.md` (`--text-h1` with
+`--text-h1--line-height`, `--breakpoint-lg`, and so on).
 
 ## Step 3 - fonts and assets
 
@@ -136,7 +140,7 @@ Write `blueprint/design/design-system.md` with these sections:
 - **Global parts** - header and footer: node ids per breakpoint, options-page
   fields, menu locations
 - **Section inventory** - table: layout name (snake_case), role, node id per
-  breakpoint, pages using it, proposed ACF fields (name, type), JS needed?
+  breakpoint, pages using it, proposed fields (name, type), JS needed?
 - **Components** - reusable pieces and their node ids
 - **Content types** - CPT candidates with fields, taxonomies, archive and single
   node ids

@@ -3,6 +3,11 @@
 Starting points for `/wp-theme`. Replace `{prefix}`, `{text-domain}`, and
 `{Theme Name}`. `blueprint/context/coding-standards.md` wins on any conflict.
 
+Written for `acf-pro` or `scf`, and `css`. For `native`, load `fields` instead of `acf` in
+`functions.php`, skip `inc/acf.php` and `{prefix}_option()` in `inc/helpers.php`, and
+take `flexible-content.php` from `../../fields/reference/native-fields.md`. For
+`tailwind`, see `tailwind.md`.
+
 ## style.css
 
 ```css
@@ -53,7 +58,7 @@ function {prefix}_setup() {
 }
 add_action( 'after_setup_theme', '{prefix}_setup' );
 
-// Pages are edited through the ACF page builder only.
+// Pages are edited through the page builder only.
 function {prefix}_disable_block_editor_for_pages( $use_block_editor, $post_type ) {
 	return 'page' === $post_type ? false : $use_block_editor;
 }
@@ -142,10 +147,11 @@ function {prefix}_acf_options_page() {
 add_action( 'acf/init', '{prefix}_acf_options_page' );
 
 function {prefix}_acf_missing_notice() {
-	if ( ! class_exists( 'ACF' ) && current_user_can( 'activate_plugins' ) ) {
+	// ACF Free has no options pages, so this catches it too.
+	if ( ! function_exists( 'acf_add_options_page' ) && current_user_can( 'activate_plugins' ) ) {
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html__( 'This theme requires Advanced Custom Fields PRO.', '{text-domain}' )
+			esc_html__( 'This theme requires Advanced Custom Fields PRO or Secure Custom Fields.', '{text-domain}' )
 		);
 	}
 }

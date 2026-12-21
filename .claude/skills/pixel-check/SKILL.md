@@ -67,6 +67,10 @@ One table per breakpoint, only rows that fail or are notable:
 | --- | --- | --- | --- | --- | --- |
 | `.hero__title` | font-size | 56px | 52px | -4px | `assets/css/sections/hero.css` |
 
+With `stack.styling: tailwind` in `blueprint/config.json`, select elements from
+`[data-section="<layout>"]`, confirm `npm run build` ran after the last template
+change, and name the template part or `assets/css/src/tokens.css` as the file to fix.
+
 Then a verdict per breakpoint: `pass`, `fail (n differences)`, or
 `unverifiable (reason)`. Save screenshots in the session scratch area, not the
 theme. Never report a pass without both screenshots and measurements.

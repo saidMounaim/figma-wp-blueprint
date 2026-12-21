@@ -1,16 +1,26 @@
 # Coding Standards
 
-> House conventions for Figma-to-WordPress classic themes: PHP templates, ACF Pro
-> Flexible Content, Custom Post Types, pure CSS, and vanilla JS. No page
-> builders, no CSS frameworks, no jQuery, no build step. `/onboard` fills in the
-> project-specific values (theme slug, prefix, breakpoints) and leaves the rest.
+> House conventions for Figma-to-WordPress classic themes: PHP templates,
+> section-based pages, Custom Post Types, and vanilla JS. No page builder plugins,
+> no jQuery. `/onboard` fills in the project-specific values (theme slug, prefix,
+> breakpoints) and leaves the rest.
 
 ## Stack
 
+Two parts are chosen per project in `blueprint/config.json`. Read `stack` there
+before changing fields or styles, and skip the sections below that name the other
+choice.
+
+| Setting | Value | Rules |
+| --- | --- | --- |
+| `stack.fields` | `acf-pro` (default) | the ACF section below and the `/acf` skill |
+| | `scf` | the same rules as `acf-pro`, with the Secure Custom Fields plugin |
+| | `native` | the Native fields section below and the `/fields` skill |
+| `stack.styling` | `css` (default) | the CSS section below |
+| | `tailwind` | the Tailwind section below and `wp-theme/reference/tailwind.md` in the skills folder |
+
 - Classic PHP theme (not a block theme, no `theme.json`-driven layout)
-- ACF Pro: Flexible Content for page sections, options page for global settings
 - Custom Post Types and taxonomies registered in the theme
-- Pure CSS with custom properties, no preprocessor, no Tailwind, no bundler
 - Vanilla JavaScript, no jQuery, no framework, no bundler
 - Local development: LocalWP
 - Design source: Figma URLs, read through the Figma REST API helper
@@ -26,6 +36,11 @@
   `AGENTS.md` says otherwise.
 
 ## Theme structure
+
+Shown for `acf-pro` or `scf`, and `css`. With `native`, `inc/fields.php`, `inc/fields/`, and
+`assets/admin/` replace `inc/acf.php` and `acf-json/`. With `tailwind`,
+`assets/css/src/` and the compiled `assets/css/theme.css` replace the other CSS
+files.
 
 ```text
 <theme-slug>/
@@ -59,7 +74,9 @@ One section = one name used everywhere: the ACF layout name, the clone group
 `group_section_<layout>`, `template-parts/sections/<layout>.php`,
 `assets/css/sections/<layout>.css`, and optional `assets/js/sections/<layout>.js`.
 Use snake_case for the ACF layout name and kebab-case for the files and CSS class
-(`hero_split` -> `hero-split.php`, `.hero-split`).
+(`hero_split` -> `hero-split.php`, `.hero-split`). With `native`, the field file is
+`inc/fields/sections/<layout>.php` and its kebab-case name is the layout name.
+With `tailwind`, a section has no CSS file.
 
 ## PHP and WordPress
 
@@ -83,14 +100,14 @@ Use snake_case for the ACF layout name and kebab-case for the files and CSS clas
 
 - Escape late, at output, with the function that matches the context:
   `esc_html` for text, `esc_attr` for attributes, `esc_url` for URLs,
-  `wp_kses_post` for ACF WYSIWYG fields.
-- Never `echo get_field()` raw. Read into a variable, check it, escape it.
+  `wp_kses_post` for WYSIWYG and rich text fields.
+- Never `echo` a field value raw. Read into a variable, check it, escape it.
 - Forms, AJAX, and REST handlers verify a nonce and a capability, then sanitize
   every input (`sanitize_text_field`, `absint`, `sanitize_email`) after
   `wp_unslash`.
 - Raw SQL only through `$wpdb->prepare`.
 
-## ACF
+## ACF (stack.fields: acf-pro or scf)
 
 - Field groups live in `acf-json/` (save and load points set in `inc/acf.php`)
   and are committed. Local JSON works without syncing to the database; use
@@ -113,6 +130,20 @@ Use snake_case for the ACF layout name and kebab-case for the files and CSS clas
 - Every optional field is guarded in the template so an empty field outputs no
   empty wrapper.
 
+## Native fields (stack.fields: native)
+
+- `inc/fields.php` is the shared engine. Definitions are PHP arrays in
+  `inc/fields/`: `sections/<layout>.php`, `post-types/<cpt>.php`, and
+  `theme-settings.php`.
+- Section templates read `$args['fields']`, CPT templates call
+  `{prefix}_field()`, and global data comes from `{prefix}_option()`.
+- Images are IDs and links are `url`, `title`, `target` arrays, the same shapes as
+  the ACF return formats above, so components work with either choice.
+- Only the engine saves fields. It checks the nonce and capability and sanitizes
+  by type. Templates still escape at output.
+- Field names are snake_case and describe content. Every optional field is guarded
+  so an empty one outputs no empty wrapper.
+
 ## Custom Post Types
 
 - One file per CPT in `inc/post-types/`, registered on `init`.
@@ -123,7 +154,7 @@ Use snake_case for the ACF layout name and kebab-case for the files and CSS clas
   (**Settings > Permalinks > Save**). Never call `flush_rewrite_rules()` on every
   request.
 
-## CSS (pure, pixel-perfect)
+## CSS (stack.styling: css)
 
 - All design values come from `assets/css/variables.css` custom properties
   extracted from Figma: colors, font families, font sizes, line heights, letter
@@ -143,6 +174,19 @@ Use snake_case for the ACF layout name and kebab-case for the files and CSS clas
   an ACF value (`style="--bg: url(...)"`).
 - Respect `prefers-reduced-motion` for any transition or animation.
 
+## Tailwind (stack.styling: tailwind)
+
+- Tokens live in `assets/css/src/tokens.css` as an `@theme` block, with Tailwind's
+  default colors, type, radii, shadows, and breakpoints cleared.
+- Style with utilities in the template, mobile-first. Arbitrary values are only for
+  measurements that belong to one section.
+- Write class names in full, never assembled from variables.
+- Repeated markup becomes a PHP component, not an `@apply` class. Custom CSS is only
+  for markup the theme does not write (editor content, menus) and the container.
+- No inline `style` except a CSS variable set from a field value.
+- Commit the compiled `assets/css/theme.css` and never edit it by hand.
+- Use `motion-safe:` or the reduced-motion base rule for any transition.
+
 ## JavaScript (vanilla)
 
 - No jQuery, no libraries unless the spec approves one (for example a slider).
@@ -158,7 +202,8 @@ Use snake_case for the ACF layout name and kebab-case for the files and CSS clas
 
 - `inc/enqueue.php` enqueues `variables.css`, then `base.css`, then every file
   in `css/components/` and `css/sections/` (loop with `glob`). Version each
-  file with `filemtime` so cache busting is automatic.
+  file with `filemtime` so cache busting is automatic. With `tailwind`, enqueue only
+  `theme.css`.
 - Scripts load in the footer with `'strategy' => 'defer'`. Section scripts are
   enqueued the same way by looping `js/sections/`.
 - Fonts: self-hosted `woff2` in `assets/fonts/` with `font-display: swap` when
@@ -196,13 +241,15 @@ There is no unit test runner in a classic theme by default. The evidence for
 each step is:
 
 - `php -l` on every changed PHP file (part of `Verify` in `AGENTS.md`)
-- valid JSON in every changed `acf-json/*.json`
+- valid JSON in every changed `acf-json/*.json` (`acf-pro`, `scf`), or a value saved and
+  reloaded in the edit screen (`native`)
+- a fresh `npm run build` (`tailwind`)
 - the page rendering in the LocalWP site with no PHP notices or warnings
   (`WP_DEBUG` and `WP_DEBUG_LOG` on in `wp-config.php` locally) and no browser
   console errors
 - `/pixel-check` for visual steps
 
-Do not add PHPUnit, Playwright, or a bundler mid-feature. Adding tooling is its
+Do not add PHPUnit, Playwright, or another build tool mid-feature. Adding tooling is its
 own reviewed step.
 
 ## Code Quality

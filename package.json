@@ -1,7 +1,7 @@
 {
   "name": "figma-wp-blueprint",
   "version": "1.0.1",
-  "description": "Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme with ACF Pro",
+  "description": "Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme, with ACF Pro, Secure Custom Fields, or native fields and pure CSS or Tailwind",
   "type": "module",
   "bin": {
     "figma-wp-blueprint": "bin/figma-wp-blueprint.mjs"
@@ -27,6 +27,8 @@
     "wordpress",
     "wordpress-theme",
     "acf",
+    "secure-custom-fields",
+    "tailwindcss",
     "claude-code",
     "codex",
     "skills"

@@ -4,12 +4,12 @@
 
 **From a Figma URL to a pixel-perfect custom WordPress theme, built with Claude Code or Codex.**
 
-ACF Pro Flexible Content · Custom Post Types · Pure CSS · Vanilla JS · LocalWP
+ACF Pro, Secure Custom Fields, or no plugin · Pure CSS or Tailwind CSS · Custom Post Types · Vanilla JS · LocalWP
 
 ![WordPress](https://img.shields.io/badge/WordPress-6.5%2B-21759B?logo=wordpress&logoColor=white)
-![ACF Pro](https://img.shields.io/badge/ACF-Pro-00E4BC)
+![ACF Pro](https://img.shields.io/badge/ACF_Pro-optional-00E4BC)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-pure-1572B6?logo=css3&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-pure_or_Tailwind-1572B6?logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JS-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-skills-D97757)
 ![Codex](https://img.shields.io/badge/Codex-skills-000000)
@@ -33,6 +33,7 @@ npx figma-wp-blueprint init
 
 - [Why](#why)
 - [How it works](#how-it-works)
+- [Choose your stack](#choose-your-stack)
 - [What's in this repository](#whats-in-this-repository)
 - [Requirements](#requirements)
 - [Part 1 - Set up a new project](#part-1---set-up-a-new-project)
@@ -57,8 +58,9 @@ at a time:
 
 - 🎨 **Paste a Figma URL** - tokens, breakpoints, fonts, and a section inventory
   are extracted for you
-- 🧩 **One section = one Flexible Content layout** - ACF fields, PHP template,
-  scoped CSS, and optional JS, all with the same name
+- 🧩 **One section = one page builder layout** - fields, PHP template, styles, and
+  optional JS, all with the same name
+- 🔀 **Your stack** - ACF Pro, Secure Custom Fields, or plugin-free fields, pure CSS or Tailwind CSS
 - 📐 **Pixel-perfect by default** - every visual step is measured against Figma
   at each breakpoint
 - 🔒 **WordPress-safe** - escaping, sanitizing, nonces, and query rules are
@@ -66,7 +68,7 @@ at a time:
 - 🧾 **Reviewable history** - every feature has a spec, a branch, a review, and
   an archive
 
-No page builder, no CSS framework, no jQuery, no build step.
+No page builder plugin and no jQuery. With pure CSS, no build step either.
 
 ## How it works
 
@@ -83,8 +85,8 @@ flowchart LR
     I --> F
 ```
 
-One Figma section becomes one Flexible Content layout, and the layout name is
-used everywhere:
+One Figma section becomes one page builder layout, and the layout name is used
+everywhere. With the default stack:
 
 | Piece | File |
 | --- | --- |
@@ -108,6 +110,26 @@ Local Sites/your-site/app/public/wp-content/themes/your-theme/
 └── ...theme files created by /wp-theme
 ```
 
+## Choose your stack
+
+`/onboard` asks both questions and saves the answers in `blueprint/config.json`:
+
+| Choice | Option | What you get |
+| --- | --- | --- |
+| Fields (`stack.fields`) | `acf-pro` (default) | Flexible Content, options page, and local JSON. Needs an ACF Pro license |
+| | `scf` | The same features and theme code with [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/), the free WordPress.org fork of ACF |
+| | `native` | The same way of editing (sections, repeaters, Theme Settings, CPT fields) from one PHP file in your theme. No plugin |
+| Styling (`stack.styling`) | `css` (default) | Pure CSS with Figma tokens as custom properties. No build step |
+| | `tailwind` | Tailwind CSS v4 with Figma tokens as its theme. Needs npm locally; the compiled file ships with the theme |
+
+Any combination works. ACF Free lacks Flexible Content, repeaters, and options
+pages, so replace it with `scf` or use `native`. Native repeaters do not nest, and there are no
+relationship fields or conditional logic; choose `scf` or `acf-pro` if you need those.
+
+Choose before you build the first section. Switching later means migrating content
+or rewriting styles, except between `acf-pro` and `scf`, which share the same field
+files and stored data (back up the database first).
+
 ## What's in this repository
 
 | Path | Installed in your theme? | Contents |
@@ -124,7 +146,8 @@ Local Sites/your-site/app/public/wp-content/themes/your-theme/
 | Tool | Why |
 | --- | --- |
 | [LocalWP](https://localwp.com/) | Local WordPress site (WordPress 6.5+, PHP 8.1+) |
-| [ACF Pro](https://www.advancedcustomfields.com/pro/) | Flexible Content, clone fields, options page |
+| [ACF Pro](https://www.advancedcustomfields.com/pro/) | Flexible Content, clone fields, options page. *Only with `acf-pro`* |
+| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | The same features, free. *Only with `scf`* |
 | [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex) | Runs the skills (CLI or VS Code extension) |
 | [Node.js 18+](https://nodejs.org/) | Installer, Figma helper, and workflow scripts |
 | [Git](https://git-scm.com/) | One branch per feature |
@@ -141,10 +164,14 @@ Local Sites/your-site/app/public/wp-content/themes/your-theme/
 Create a new site, for example `your-site`. It runs at
 `http://your-site.local`. Start it and log in to `wp-admin`.
 
-### 2. Install ACF Pro
+### 2. Install the fields plugin (skip for native fields)
 
-**Plugins > Add New Plugin > Upload Plugin**, choose
-`advanced-custom-fields-pro.zip`, then **Activate** and enter your license key.
+Install one, never both:
+
+- **Secure Custom Fields** (free): **Plugins > Add New Plugin**, search for it, then
+  **Install Now** and **Activate**.
+- **ACF Pro** (license): **Plugins > Add New Plugin > Upload Plugin**, choose
+  `advanced-custom-fields-pro.zip`, then **Activate** and enter your license key.
 
 ### 3. Turn on debug logging
 
@@ -221,7 +248,7 @@ Type these commands in the chat (in Codex, use `$` instead of `/`):
 
 | Step | Command | What happens | What you do |
 | --- | --- | --- | --- |
-| 9 | `/onboard` | Checks the folder, Git, PHP, ACF Pro, and the Figma token. Sets the theme name, slug, and function prefix. | Answer the questions. Accept `git init`. |
+| 9 | `/onboard` | Checks the folder, Git, PHP, and the Figma token. Asks for ACF Pro, Secure Custom Fields, or native fields, and pure CSS or Tailwind. Sets the theme name, slug, and function prefix. | Answer the questions. Accept `git init`. |
 | 10 | `/figma <figma-url>` | Reads the design: colors, fonts, spacing, breakpoints, sections, post types. Saves reference images. Proposes a plan. | Review the section list, answer open questions, approve the plan. |
 | 11 | `/overview` | Turns the plan into a numbered, trackable feature list. | Read it. |
 | 12 | `/wp-theme` | Writes the spec for feature 1: theme skeleton, tokens, header, footer, page builder. | Approve the spec. |
@@ -238,8 +265,8 @@ Repeat this loop for each item in the build plan:
 
 ```text
 /feature        spec the next item (for example "Home page sections")
-/implement      build each section: ACF fields + PHP + CSS + JS
-                -> add the sections to the page in wp-admin with the Figma copy
+/implement      build each section: fields + PHP + styles + JS
+/seed           put the Figma copy and images on the pages (no pasting in wp-admin)
 /pixel-check    compare with Figma at every breakpoint
 /check          (optional) prove the spec's done-when criteria in the browser
 /audit current  (optional) WordPress security and quality review
@@ -265,10 +292,12 @@ example `$figma <url>`.
 | Command | Purpose |
 | --- | --- |
 | `/figma <url>` | Extract tokens, breakpoints, fonts, sections, and CPT candidates from a Figma URL |
-| `/wp-theme` | Theme foundation: `functions.php`, `inc/`, enqueue, ACF setup, page builder, header, footer |
-| `/section <url or name>` | One Figma section as a Flexible Content layout |
-| `/acf <change>` | Create or edit ACF field groups as JSON in `acf-json/` |
+| `/wp-theme` | Theme foundation: `functions.php`, `inc/`, enqueue, fields setup, page builder, header, footer |
+| `/section <url or name>` | One Figma section as a page builder layout |
+| `/acf <change>` | Create or edit ACF field groups as JSON in `acf-json/` (with `acf-pro` or `scf`) |
+| `/fields <change>` | Create or edit plugin-free fields in `inc/fields/` (with `native`) |
 | `/cpt <name>` | Custom Post Type with taxonomies, fields, archive, and single templates |
+| `/seed [page or post type]` | Fill the local site with the Figma copy, images, menus, and settings. Previews first and never overwrites edited content without asking |
 | `/pixel-check <url> [figma-url]` | Measure the local page against Figma and report differences (read-only) |
 | `/seo-check [all | <url or slug> | <post-type>]` | Check pages for on-page SEO problems and where to fix them (read-only); asks which pages when run without an argument |
 
@@ -315,7 +344,7 @@ API responses are cached in `blueprint/.state/figma/`, which is git-ignored.
 
 ## Theme structure
 
-What `/wp-theme`, `/section`, and `/cpt` produce:
+What `/wp-theme`, `/section`, and `/cpt` produce with the default stack:
 
 ```text
 your-theme/
@@ -339,6 +368,10 @@ your-theme/
     └── images/                     theme images that are not editable content
 ```
 
+With `native`, `inc/fields.php`, `inc/fields/`, and `assets/admin/` replace
+`inc/acf.php` and `acf-json/`. With `tailwind`, `assets/css/src/` and the compiled
+`assets/css/theme.css` replace the other CSS files.
+
 Full conventions: [`blueprint/context/coding-standards.md`](blueprint/context/coding-standards.md).
 
 ## Configuration
@@ -348,6 +381,8 @@ The defaults work for most projects; run `/doctor` after editing it.
 
 | Key | Values (default first) | Effect |
 | --- | --- | --- |
+| `stack.fields` | `acf-pro`, `scf`, `native` | Where editable fields come from |
+| `stack.styling` | `css`, `tailwind` | How sections are styled |
 | `workflow.stepReview` | `feature`, `every` | Review once per feature, or pause after every build step |
 | `workflow.checkpointCommits` | `disabled`, `enabled` | Offer a commit after each approved step |
 | `git.landing` | `local-merge`, `pull-request` | How `/complete` offers to land finished work |
@@ -371,14 +406,16 @@ your token:
 ```bash
 cd "path/to/themes"
 zip -r your-theme.zip your-theme \
-  -x "*/AGENTS.md" "*/CLAUDE.md" "*/.claude/*" "*/.agents/*" "*/blueprint/*" "*/.env" "*/.git/*" "*/.gitignore"
+  -x "*/AGENTS.md" "*/CLAUDE.md" "*/.claude/*" "*/.agents/*" "*/blueprint/*" "*/.env" "*/.git/*" "*/.gitignore" \
+     "*/node_modules/*" "*/package.json" "*/package-lock.json" "*/assets/css/src/*"
 ```
 
 On Windows without `zip`, copy the theme folder somewhere else, delete those
 items from the copy, then right-click it and choose **Compress to ZIP file**.
 
 Upload the zip in **Appearance > Themes > Add New Theme > Upload Theme**, and make
-sure ACF Pro is active on the live site.
+sure ACF Pro or Secure Custom Fields is active on the live site if you use it. With Tailwind, run
+`npm run build` before zipping.
 
 ## Updating an existing project
 
@@ -393,7 +430,7 @@ This refreshes only the installed skills. Skill files you edited are backed up t
 
 `update` never touches `AGENTS.md`, `CLAUDE.md`, or `blueprint/`'s plans, coding
 standards, design system, and history, because they hold your project's own
-content. To add Codex to an older Claude Code project, run
+content. Existing projects keep ACF Pro and pure CSS. To add Codex to an older Claude Code project, run
 `npx figma-wp-blueprint init --codex`.
 
 ## Troubleshooting
@@ -408,6 +445,9 @@ content. To add Codex to an older Claude Code project, run
 | Skills not found | Open Claude Code or Codex in the theme folder, not the site root, and restart it after installing |
 | `/status` shows Codex session info | That is Codex's own command. Use `$status` |
 | Theme not listed in WordPress | Normal until `/wp-theme` creates `style.css` |
+| Tailwind class has no effect | Run `npm run build` (or keep `npm run dev` open) and write the class name in full |
+| "Fields were not saved" | Raise `max_input_vars` in the site's `php.ini`, go back, and save again |
+| `/seed` cannot find `wp` or the database | Start Claude Code or Codex from LocalWP's **Open site shell** |
 | CPT pages return 404 | **Settings > Permalinks > Save Changes** |
 | "Sync available" in ACF | Normal: the site reads fields from `acf-json/`. Click **Sync** only before editing that group in the admin |
 | Something else looks wrong | Run `/doctor` for a workflow health check and repair order |

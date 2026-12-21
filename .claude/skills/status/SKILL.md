@@ -38,7 +38,8 @@ state.
    `project settings`, `built-in defaults`, or `invalid, using defaults`. A
    missing file is healthy and means defaults. Invalid JSON, schema versions,
    keys, values, non-file paths, or symbolic links are a warning and make
-   `/doctor` the next action before any mutating workflow command. Report the
+   `/doctor` the next action before any mutating workflow command. Report `stack`
+   (missing means `acf-pro` and `css`) and the
    effective regular audit, independent-review, check, and
    try-guide policies, plus `review.independentExecution`. Explain that
    independent review defaults to `when-sensitive` and

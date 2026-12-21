@@ -58,7 +58,12 @@ Gather these, then summarize. Do not dump file contents.
      missing means the local workflow needs to be restored.
    - Read `blueprint/config.json` when present. Missing is healthy and means
      built-in defaults. When present, require a regular non-symbolic-link JSON
-     file with `schemaVersion: 1`. Reject unknown keys and unsupported values.
+     file with `schemaVersion: 1`. `stack.fields` is `acf-pro`, `scf`, or `native`, and
+     `stack.styling` is `css` or `tailwind`; a missing `stack` means `acf-pro` and
+     `css`. Report both. Warn when the ACF Pro and Secure Custom Fields plugin folders
+     both exist, because only one may be active, and warn when the theme does not match them (for example
+     `inc/acf.php` with `native`, or no `assets/css/src/theme.css` with `tailwind`
+     after the theme foundation is complete). Reject unknown keys and unsupported values.
      Report the effective workflow, git, verification, review execution, regular
      quality-gate settings. Confirm each audit,
      independent-review, check, and try-guide gate uses its supported values.
@@ -72,7 +77,7 @@ Gather these, then summarize. Do not dump file contents.
 2. **Tool adapters**
    - Claude Code uses `.claude/skills/` and Codex uses `.agents/skills/`. One
      is enough. Confirm at least one exists and that each installed one
-     contains the WordPress skills (`figma`, `wp-theme`, `section`, `acf`, `cpt`,
+     contains the WordPress skills (`figma`, `wp-theme`, `section`, `acf`, `fields`, `cpt`, `seed`,
      `pixel-check`, `seo-check`) plus the core loop skills.
    - Confirm `doctor/scripts/run-state.mjs` exists in each. A missing
      helper means tracked commands cannot record activity.

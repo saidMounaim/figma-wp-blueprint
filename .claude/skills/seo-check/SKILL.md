@@ -104,7 +104,7 @@ Read the theme, without editing, to say where each problem is fixed:
 | No `h1` or several | the section template parts in `template-parts/sections/`; two layouts that both output `h1` on one page; `/section` gives the `h1` only to the first section when the design says so |
 | Image `alt` missing | a hard-coded `<img>` in a template (use `wp_get_attachment_image`), or empty alt text in the **Media Library** |
 | Image size attributes, lazy hero | the template's `wp_get_attachment_image` call and its `$attrs` |
-| Placeholder links | an empty ACF link field (content) or a template that prints `#` |
+| Placeholder links | an empty link field (content) or a template that prints `#` |
 | Page title text, duplicate titles | the page title in wp-admin, or the SEO plugin's title field |
 | Meta description, Open Graph, structured data | the SEO plugin's fields. WordPress core does not output these |
 
@@ -114,7 +114,7 @@ structure:
 
 1. Install an SEO plugin (Yoast SEO, Rank Math, or The SEO Framework) -
    simplest, editors manage fields per page
-2. Theme fields - an ACF "SEO" group plus a small `wp_head` output in
+2. Theme fields - an "SEO" field group plus a small `wp_head` output in
    `inc/seo.php`, built later through `/feature` or `/fix`
 
 With an SEO plugin active, missing fields are content work in wp-admin, not

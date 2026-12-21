@@ -3,6 +3,11 @@
 ACF layout `hero`, files `hero.php`, `hero.css`, `hero.js`. Field shapes are in
 `../../acf/reference/acf-json.md`.
 
+Written for `acf-pro` or `scf`, and `css`. With `native`, replace each
+`get_sub_field( 'x' )` with `$args['fields']['x']`. With `tailwind`, replace the BEM
+classes with utilities and skip the CSS file, as shown in
+`../../wp-theme/reference/tailwind.md`.
+
 ## template-parts/sections/hero.php
 
 ```php

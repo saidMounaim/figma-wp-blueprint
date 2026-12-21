@@ -304,7 +304,7 @@ expectations. Apply only the selected lens or lenses:
 - **Security:** missing authentication or authorization, client-controlled
   ownership, injection, unsafe parsing or deserialization, sensitive-data
   exposure, secret handling, insecure defaults, and trust-boundary mistakes.
-  For this WordPress theme, also check: every ACF value and post field is escaped
+  For this WordPress theme, also check: every field value and post field is escaped
   late at output with the context-correct function (`esc_html`, `esc_attr`,
   `esc_url`, `wp_kses_post` for WYSIWYG); every form, AJAX, or REST handler
   verifies a nonce and capability and sanitizes input; no `$_GET`/`$_POST` use

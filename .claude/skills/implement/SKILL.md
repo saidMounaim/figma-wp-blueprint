@@ -81,7 +81,8 @@ For each step:
    finding `fixed`, never `closed`.
 
 For WordPress steps, follow the matching recipe skill: `.claude/skills/wp-theme/`,
-`section/`, `acf/`, or `cpt/` `SKILL.md`, plus `coding-standards.md`. A visual
+`section/`, `acf/` or `fields/` (by `stack.fields` in `blueprint/config.json`), or
+`cpt/` `SKILL.md`, plus `coding-standards.md`. Test content comes from `seed/`. A visual
 step is checked only after `/pixel-check` passes at every designed breakpoint
 (or the user accepts the reported differences) and `debug.log` has no new
 theme notices.

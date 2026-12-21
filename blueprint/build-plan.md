@@ -20,6 +20,6 @@ A typical order:
 
 Replace these examples with your own features:
 
-- [ ] 1. **Theme foundation** - theme skeleton, Figma tokens, base CSS, header, footer, options page, Flexible Content page builder
+- [ ] 1. **Theme foundation** - theme skeleton, Figma tokens, base CSS, header, footer, Theme Settings, page builder
 - [ ] 2. **Home page** - hero, services, testimonials, CTA sections
 - [ ] 3. **Projects CPT** - projects post type, category taxonomy, archive and single templates

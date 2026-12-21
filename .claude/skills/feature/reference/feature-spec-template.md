@@ -49,7 +49,7 @@ session reads which boxes are ticked and resumes from the first unchecked step.
 
 ## Data / contracts
 
-- ACF field groups and fields added or changed (`acf-json/` file, field names,
+- Fields added or changed (`acf-json/` or `inc/fields/` file, field names,
   types, return formats), CPT slugs and taxonomies, options page fields, or
   "none."
 - For established persisted-data or external API boundaries, record only the
@@ -63,12 +63,12 @@ session reads which boxes are ticked and resumes from the first unchecked step.
 
 ## Testing
 
-- `Verify` command (PHP lint and ACF JSON validity).
+- `Verify` command (PHP lint, plus ACF JSON validity or the Tailwind build).
 - `/pixel-check` URL and Figma node per visual step, at every designed breakpoint.
-- Test content to enter in the admin (copy from Figma) and the pages to load.
+- `/seed` file for the test content (copy and images from Figma) and the pages to load.
 - `debug.log` clean and no console errors.
 
 ## Notes for the AI
 
-- Recipes to follow (`/section`, `/acf`, `/cpt`), escaping rules, reused
+- Recipes to follow (`/section`, `/acf` or `/fields`, `/cpt`), escaping rules, reused
   components, and anything from `coding-standards.md` that matters here.

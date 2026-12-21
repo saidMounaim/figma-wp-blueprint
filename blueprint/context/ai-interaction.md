@@ -72,7 +72,8 @@ when you just want something done.
    read-only walkthrough of the finished code, regardless of review cadence or
    checkpoint settings.
 5. **Test** - Verify the done-when with evidence. Run the exact `Verify` command
-   from `AGENTS.md` (PHP lint plus ACF JSON validity) as the final automated gate.
+   from `AGENTS.md` (PHP lint, plus ACF JSON validity or the
+   Tailwind build when the stack uses them) as the final automated gate.
    Load the page in the LocalWP site and confirm no PHP notices in the debug log
    and no browser console errors. Visual steps need `/pixel-check` against the
    Figma frame at every designed breakpoint. See the Testing and Pixel-perfect
@@ -203,7 +204,7 @@ enforce commit or PR message contents. Review the final text before submitting i
   never from a prose description. Ask for the Figma URL if it's missing.
 - Never print, log, or commit the Figma token in `.env`.
 - Never edit WordPress core, plugin files, or the database schema. Content
-  structure changes go through ACF JSON and CPT registration.
+  structure changes go through field definitions and CPT registration.
 
 ## Code Review
 
@@ -211,5 +212,5 @@ Review AI-generated code periodically, especially for:
 
 - Security (escaping at output, nonces, sanitizing, capability checks)
 - Performance (unbounded `WP_Query`, queries in loops, unoptimized images)
-- Logic errors (empty ACF fields, missing fallbacks)
+- Logic errors (empty fields, missing fallbacks)
 - Patterns (matches the coding standards and existing sections?)

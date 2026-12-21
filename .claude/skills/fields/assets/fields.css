@@ -1,0 +1,44 @@
+.fields-field {
+	margin-block: 16px;
+}
+
+.fields-label {
+	display: block;
+	margin-block-end: 4px;
+	font-weight: 600;
+}
+
+.fields-item {
+	position: relative;
+	margin-block: 12px;
+	padding: 12px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.fields-item summary {
+	padding-inline-end: 200px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.fields-tools {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-end: 12px;
+	display: flex;
+	gap: 12px;
+}
+
+.fields-preview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-end: 8px;
+}
+
+.fields-preview img {
+	width: 80px;
+	height: 80px;
+	object-fit: cover;
+}

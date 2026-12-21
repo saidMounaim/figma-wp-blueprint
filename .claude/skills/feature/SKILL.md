@@ -172,8 +172,8 @@ section, page, or CPT template at each designed breakpoint (from
 `blueprint/design/design-system.md`) and links the screenshots in
 `blueprint/reference/`. Stop and ask for `/figma <url>` when the node IDs are
 missing. Build steps for WordPress work follow the recipes: `/wp-theme` for the
-theme foundation, `/section` for one Flexible Content section per step, `/acf`
-for field changes, `/cpt` for post types. Each visual step's `Done when`
+theme foundation, `/section` for one page builder section per step, `/acf`
+(`stack.fields: acf-pro` or `scf`) or `/fields` (`native`) for field changes, `/cpt` for post types. Each visual step's `Done when`
 includes a `/pixel-check` pass at every designed breakpoint, and each step
 names the reused sections it does not rebuild.
 

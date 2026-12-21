@@ -21,7 +21,7 @@ information).
 
 One line per page with its template: `Home - front-page.php, flexible sections`.
 
-## 4. Sections (Flexible Content layouts)
+## 4. Sections (page builder layouts)
 
 One line per reusable section from Figma, with the pages that use it. `/figma`
 fills this from the design.
@@ -33,7 +33,7 @@ fields. Write "none" if the site only has pages and posts.
 
 ## 6. Global settings
 
-Header and footer content edited from the ACF options page (logo, menus,
+Header and footer content edited from the Theme Settings page (logo, menus,
 contact info, socials, footer text, CTAs).
 
 ## 7. Interactions and animation
@@ -48,7 +48,8 @@ third-party embeds.
 
 ## 9. Plugins
 
-Required plugins beyond ACF Pro. Keep the list short.
+Required plugins. The fields plugin follows `stack.fields` in
+`blueprint/config.json`: ACF Pro, Secure Custom Fields, or none. Keep the list short.
 
 ## 10. Deployment
 
