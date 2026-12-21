@@ -8,537 +8,700 @@
 <meta property="og:title" content="figma-wp-blueprint">
 <meta property="og:description" content="From a Figma URL to a pixel-perfect custom WordPress theme, built with Claude Code or Codex.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4F91'/%3E%3Cpath d='M8 10h16M8 16h10M8 22h13' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF9A2E'/%3E%3Cpath d='M7 8h11v7H7z' fill='none' stroke='%231A1712' stroke-width='2'/%3E%3Cpath d='M14 17h11v8H14z' fill='%231A1712'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: a single cyanotype sheet. Drafting grid behind the hero, Figma-style
-   redlines as the one loud element, everything else quiet and left-aligned. */
 :root {
-  --paper: #F3F6FA;
-  --surface: #FFFFFF;
-  --ink: #0F1D30;
-  --muted: #4A5B72;
-  --line: #D3DCE8;
-  --blue: #1D4F91;
-  --blue-soft: #E3ECF8;
-  --redline: #D9363C;
-  --grid: rgba(29, 79, 145, 0.07);
-  --code: #0F1D30;
-  --code-fg: #DCE6F2;
-  --code-dim: #8DA2BD;
-  --ok: #1F7A4D;
-
-  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-
-  --step-0: 1rem;
-  --step-1: 1.125rem;
-  --step-2: 1.5rem;
-  --step-3: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
-  --step-4: clamp(2.3rem, 1.5rem + 3vw, 3.7rem);
-  --wrap: 72rem;
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #12100c);
+  --ink: light-dark(#1a1712, #fff6dc);
+  --soft: light-dark(#625a4c, #c9bfab);
+  --line: light-dark(#e8e1d3, #423a2c);
+  --field: light-dark(#ffcf33, #443005);
+  --card: light-dark(#fff, #3a3225);
+  --tint: light-dark(#fff8e4, #221e17);
+  --main: light-dark(#8a4b00, #ffcf33);
+  --band: light-dark(#1a1712, #2e2820);
+  --warn: light-dark(#a34f00, #ffb45c);
+  --accent: #ff9a2e;
+  --deep: #1a1712;
+  --good: light-dark(#1a1712, #fff6dc);
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0A1422; --surface: #101D30; --ink: #E3ECF7; --muted: #9DB0C8;
-    --line: #23364F; --blue: #7DAEEE; --blue-soft: #152A47; --redline: #FF6B70;
-    --grid: rgba(125, 174, 238, 0.07); --code: #060D17; --code-fg: #DCE6F2;
-    --code-dim: #7F93AE; --ok: #5BD08F; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0A1422; --surface: #101D30; --ink: #E3ECF7; --muted: #9DB0C8;
-  --line: #23364F; --blue: #7DAEEE; --blue-soft: #152A47; --redline: #FF6B70;
-  --grid: rgba(125, 174, 238, 0.07); --code: #060D17; --code-fg: #DCE6F2;
-  --code-dim: #7F93AE; --ok: #5BD08F; color-scheme: dark;
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 var(--step-0)/1.6 var(--body);
-}
-img { max-width: 100%; }
-a { color: var(--blue); text-underline-offset: 0.2em; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--redline); outline-offset: 3px; border-radius: 4px; }
-code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
-:not(pre) > code { background: var(--blue-soft); color: var(--ink); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
-
-.wrap { max-width: var(--wrap); margin-inline: auto; padding-inline: 20px; }
-@media (min-width: 720px) { .wrap { padding-inline: 32px; } }
-
-h1, h2, h3 { font-family: var(--display); font-stretch: 112%; line-height: 1.05; text-wrap: balance; margin: 0; }
-h2 { font-size: var(--step-3); font-weight: 750; letter-spacing: -0.01em; }
-h3 { font-size: var(--step-1); font-weight: 700; font-stretch: 100%; line-height: 1.25; }
-p { margin: 0; }
-.eyebrow {
-  font: 500 0.78rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--blue);
-}
-.lede { color: var(--muted); font-size: var(--step-1); max-width: 40rem; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 67px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); overflow-x: clip; }
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 40px); }
+section { padding-block: clamp(64px, 8vw, 112px); }
+h1, h2, h3, p, ul, ol, dl, dd, pre, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { line-height: 1.05; letter-spacing: -.028em; font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 4.6vw, 3.5rem); }
+h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+h3 { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.01em; }
+a { color: inherit; text-underline-offset: .2em; }
+code, pre, .cmd { font-family: var(--mono); font-size: .88em; }
+p code, li code, summary code { overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 3px; border-radius: 6px; }
+.band :focus-visible { outline-color: #fff; }
+.cmd { font-weight: 600; white-space: nowrap; }
+.head { max-width: 44rem; margin-bottom: clamp(32px, 4vw, 52px); display: grid; gap: 16px; }
+.head p { color: var(--soft); font-size: 1.1rem; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 9; background: var(--deep); color: #fff; padding: 10px 16px; border-radius: 8px; }
+.skip:focus { top: 12px; }
 
 /* Header */
-.site-head { border-bottom: 1px solid var(--line); }
-.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; font: 600 0.98rem/1 var(--mono); color: var(--ink); text-decoration: none; }
-.brand svg { flex: none; }
-.site-nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.95rem; }
-.site-nav a { color: var(--muted); text-decoration: none; }
-.site-nav a:hover { color: var(--ink); }
-.site-nav .gh { color: var(--ink); font-weight: 600; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--field); }
+.top .wrap { display: flex; align-items: center; gap: 8px 28px; min-height: 68px; }
+.brand { font-weight: 700; text-decoration: none; display: flex; gap: 10px; align-items: center; margin-right: auto; }
+.top nav { display: flex; gap: 4px; }
+.top nav a { padding: 10px 11px; text-decoration: none; font-weight: 500; font-size: .96rem; border-radius: 8px; }
+.top nav a:hover, .top nav a[aria-current] { background: light-dark(#ffffff8c, #ffffff1f); }
+@media (max-width: 960px) {
+  .top .wrap { flex-wrap: wrap; padding-block: 8px; }
+  .top nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: -11px; }
+  .top nav a { flex: none; }
+  html { scroll-padding-top: 111px; }
+}
+@media (max-width: 420px) { .brand svg { display: none; } .brand { font-size: .92rem; } }
+
+/* Segmented choice, used for agent and stack */
+.seg { border: 0; padding: 0; margin: 0; display: inline-flex; background: light-dark(#1a171217, #ffffff1c); border-radius: 11px; padding: 3px; }
+.seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seg label { position: relative; display: grid; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.seg span { padding: 7px 13px; border-radius: 8px; font-weight: 600; font-size: .92rem; text-align: center; transition: background .25s, color .25s; }
+.seg input:checked + span { background: var(--deep); color: #fff; }
+:root .seg input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 2px; }
 
 /* Hero */
-.hero {
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-  border-bottom: 1px solid var(--line);
+.hero { background: var(--field); padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px); }
+.hero .wrap { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 960px) { .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 52px; } }
+.hero .lede { font-size: 1.16rem; margin-top: 22px; max-width: 34rem; }
+.hero .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: 12px; border: 2px solid var(--deep); background: var(--deep); color: #fff; font-weight: 600; text-decoration: none; transition: transform .2s var(--ease); }
+.btn:hover { transform: translateY(-2px); }
+.btn.line { background: none; color: var(--ink); border-color: currentColor; }
+:root .hero .btn:not(.line) { background: light-dark(#1a1712, #fff6dc); color: light-dark(#fff, #1a1712); border-color: transparent; }
+.term { display: flex; background: var(--deep); color: #fff6dc; border-radius: 12px; overflow: hidden; }
+.term pre { flex: 1; overflow-x: auto; padding: 15px 18px; line-height: 1.7; }
+.term button { flex: none; border: 0; min-width: 84px; background: #ffffff1a; font-weight: 600; font-size: .92rem; }
+.term button:hover { background: #ffffff30; }
+@media (max-width: 560px) { .term { flex-direction: column; } .term pre { font-size: .8em; } .term button { min-height: 46px; } }
+.term :focus-visible { outline-color: #fff; outline-offset: -4px; }
+
+/* Hero scene: outlined design on the left, finished theme on the right */
+.scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scene text { font-family: var(--sans); font-weight: 700; }
+.scene figcaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: .97rem; }
+.scene button { flex: none; border: 2px solid currentColor; background: none; border-radius: 10px; min-height: 44px; padding: 0 16px; font-weight: 600; }
+.wire { --sky: #fff; --sun: #fff; --hill: #fff; --sea: #fff; --a: #fff; --b: #fff; --c: #fff; --txt: #ddd5c4; --bar: #fff; --st: #1a1712; }
+.done { --sky: #fff0c2; --sun: #ff9a2e; --hill: #a8652a; --sea: #6b3f14; --a: #ffcf33; --b: #ff9a2e; --c: #6b3f14; --txt: #1a1712; --bar: #1a1712; --st: none; }
+.play .fly { animation: fly 1s var(--ease) both; animation-delay: calc(.9s + var(--i) * 1.15s); }
+.play .pick { animation: pick 1.25s both; animation-delay: calc(.35s + var(--i) * 1.15s); }
+.pick, .ghost { opacity: 0; }
+.play .ghost { animation: ghost 5.2s both; }
+@keyframes ghost { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.play .ok { animation: pop .5s var(--ease) 5.3s both; }
+.ok { transform-box: fill-box; transform-origin: center; }
+.cursor { transform: translate(262px, 446px); }
+.play .cursor { animation: cursor 5.2s var(--ease) both; }
+@keyframes fly { 0% { transform: translateX(-334px); opacity: 0; } 12% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes pick { 0%, 100% { opacity: 0; } 18%, 75% { opacity: 1; } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes cursor {
+  0% { transform: translate(150px, 500px); }
+  7%, 22% { transform: translate(262px, 84px); }
+  30%, 45% { transform: translate(262px, 236px); }
+  52%, 67% { transform: translate(262px, 366px); }
+  74%, 100% { transform: translate(262px, 446px); }
 }
-.hero .wrap { display: grid; gap: 48px; padding-block: 64px 72px; }
-@media (min-width: 960px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; padding-block: 88px 96px; }
+
+/* Walkthrough */
+.walk { display: grid; gap: 28px; }
+.tabs { display: grid; gap: 6px; align-content: start; }
+.tabs button { display: grid; gap: 1px; text-align: left; border: 0; background: none; padding: 13px 18px; border-radius: 14px; transition: background .25s, color .25s; }
+.tabs button:hover { background: var(--tint); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--deep); }
+.tabs .cmd { font-size: 1.05rem; }
+.tabs small { font-size: .94rem; }
+.tabs p { padding: 16px 18px 4px; font-weight: 600; color: var(--soft); font-size: .94rem; }
+.tabs p:first-child { padding-top: 0; }
+.panel { background: var(--tint); border-radius: 24px; padding: clamp(20px, 3vw, 38px); display: grid; gap: 28px; align-items: center; margin-bottom: 16px; }
+.walk.on .panel { margin: 0; min-height: 440px; }
+.panel[hidden] { display: none; }
+.panel h3 { font-size: 1.55rem; margin-bottom: 14px; }
+.panel dl { display: grid; gap: 14px; margin-top: 20px; }
+.panel dt { font-weight: 700; }
+.panel dd { color: var(--soft); }
+.next { margin-top: 22px; border: 0; background: var(--deep); color: #fff; min-height: 46px; padding: 0 20px; border-radius: 11px; font-weight: 600; }
+:root .next { background: light-dark(#1a1712, #fff6dc); color: light-dark(#fff, #1a1712); }
+.walk:not(.on) .next, .walk:not(.on) .tabs { display: none; }
+@media (min-width: 900px) { .walk.on { grid-template-columns: 260px minmax(0, 1fr); } .panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; } }
+@media (max-width: 899px) {
+  .tabs { display: flex; overflow-x: auto; margin-inline: -18px; padding: 4px 18px; }
+  .tabs button { flex: none; } .tabs small, .tabs p { display: none; }
 }
-.hero h1 { font-size: var(--step-4); font-stretch: 104%; font-weight: 800; letter-spacing: -0.02em; margin-block: 18px 22px; }
-.hero h1 .out { color: var(--blue); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 32px; }
-.btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font: 600 0.98rem/1 var(--body);
-  padding: 14px 20px; border-radius: 8px; text-decoration: none;
-  background: var(--blue); color: var(--paper); border: 1px solid var(--blue);
-}
-.btn:hover { filter: brightness(1.08); }
-.btn--ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn--ghost:hover { border-color: var(--ink); filter: none; }
-.stack-line { margin-top: 28px; font: 400 0.85rem/1.6 var(--mono); color: var(--muted); }
+.vis { background: var(--card); border-radius: 18px; padding: 22px; display: grid; gap: 14px; }
+.vis > *, .vis li { animation: rise .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 60ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.checks { display: grid; gap: 10px; }
+.checks li { display: flex; gap: 11px; align-items: baseline; }
+.checks li::before { content: ""; flex: none; width: 15px; height: 8px; border: solid var(--good); border-width: 0 0 3px 3px; transform: translateY(-3px) rotate(-45deg) scale(.85); }
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw i { height: 64px; border-radius: 12px; animation: rise .5s var(--ease) both; animation-delay: calc(var(--i) * 90ms); }
+.aa { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.aa b { font-size: 3rem; line-height: 1; } .aa span { color: var(--soft); }
+.bps { display: flex; align-items: flex-end; gap: 12px; }
+.bps li { border: 2px solid var(--main); color: var(--main); border-radius: 8px; height: 74px; display: grid; place-items: center; font-weight: 700; font-size: .92rem; }
+.vis .note { color: var(--soft); font-size: .92rem; }
+.git { width: 100%; height: auto; }
+.git path { fill: none; stroke-width: 6; stroke-linecap: round; }
+.git .br { stroke-dasharray: 1; animation: draw 1.3s .3s ease-in-out both; }
+.git text { font: 600 15px var(--sans); fill: var(--ink); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* The Figma frame with redlines */
-.frame { min-width: 0; }
-.frame__label { display: flex; justify-content: space-between; gap: 12px; font: 500 0.75rem/1 var(--mono); color: var(--muted); margin-bottom: 30px; }
-.frame__label b { color: var(--blue); font-weight: 500; }
-.board { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; box-shadow: 0 20px 40px -24px rgba(15, 29, 48, 0.35); }
-.dim {
-  position: absolute; left: 0; right: 0; top: -20px; height: 10px;
-  border-inline: 1px solid var(--redline);
-  transform-origin: center; animation: draw 0.7s 0.2s ease-out both;
-}
-.dim::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--redline); }
-.dim span {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  background: var(--redline); color: #fff; font: 500 0.7rem/1 var(--mono);
-  padding: 3px 6px; border-radius: 3px;
-}
-@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.layers { display: grid; gap: 8px; }
-.layer {
-  position: relative; border: 1px dashed var(--line); border-radius: 4px;
-  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  font: 500 0.78rem/1.2 var(--mono); color: var(--muted);
-}
-.layer em { font-style: normal; color: var(--blue); white-space: nowrap; }
-.layer--hero { border: 1.5px solid var(--blue); background: var(--blue-soft); color: var(--ink); padding: 34px 44px 30px; display: grid; gap: 10px; justify-content: stretch; }
-.layer--hero .bar { height: 10px; border-radius: 2px; background: var(--ink); opacity: 0.85; width: 78%; }
-.layer--hero .bar.s { width: 52%; opacity: 0.35; height: 7px; }
-.layer--hero .pill { width: 96px; height: 22px; border-radius: 4px; background: var(--blue); margin-top: 6px; }
-.layer--hero .tag { position: absolute; top: -9px; left: 10px; background: var(--blue); color: var(--paper); font-size: 0.68rem; padding: 2px 6px; border-radius: 3px; }
-.gap-v, .gap-h { position: absolute; color: var(--redline); font: 500 0.66rem/1 var(--mono); }
-.gap-v { top: 0; left: 50%; height: 34px; border-left: 1px solid var(--redline); padding-left: 4px; display: flex; align-items: center; }
-.gap-h { left: 0; top: 50%; width: 44px; border-top: 1px solid var(--redline); padding-top: 3px; justify-content: center; display: flex; }
-.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.cols .layer { padding-block: 22px; justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .dim { animation: none; } }
+/* Name map */
+.band { background: var(--band); color: #fff; }
+.band .head p { color: #e9e0cd; }
+.picks { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 32px; }
+.picks div { display: grid; gap: 7px; }
+.picks b { font-size: .96rem; }
+.band .seg { background: #ffffff26; flex-wrap: wrap; }
+.band .seg input:checked + span { background: #fff; color: #1a1712; }
+.band .seg input:focus-visible + span { outline-color: #fff; }
+.files { border-top: 2px solid #ffffff59; }
+.files li { display: grid; gap: 2px 28px; padding: 17px 0; border-bottom: 1px solid #ffffff40; }
+@media (min-width: 860px) { .files li { grid-template-columns: 9rem minmax(0, 1.35fr) minmax(0, 1fr); align-items: baseline; } }
+.files b { font-size: 1.05rem; }
+.files code { font-size: .98rem; overflow-wrap: anywhere; }
+.files mark { background: var(--accent); color: var(--deep); border-radius: 5px; padding: 1px 5px; font-weight: 600; display: inline-block; }
+.files.swap mark { animation: stamp .45s var(--ease) both; }
+@keyframes stamp { from { transform: translateY(-9px) scale(1.12); } }
+.files span { color: #e9e0cd; }
 
-/* Sections */
-section.block { padding-block: 80px; border-bottom: 1px solid var(--line); }
-.block__head { display: grid; gap: 14px; margin-bottom: 44px; max-width: 46rem; }
-.block__head p { color: var(--muted); }
-
-/* Mapping */
-.map { display: grid; gap: 24px; }
-@media (min-width: 900px) { .map { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; } }
-.node { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0; }
-.node dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 16px 0 0; font: 400 0.85rem/1.4 var(--mono); }
-.node dt { color: var(--muted); }
-.node dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.node .url { font: 400 0.8rem/1.5 var(--mono); color: var(--blue); overflow-wrap: anywhere; }
-.files { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.files li { display: grid; gap: 4px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
-@media (min-width: 640px) { .files li { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: baseline; } }
-.files code { background: none !important; padding: 0 !important; font-size: 0.88rem; color: var(--ink); }
-.files code b { color: var(--blue); font-weight: 500; }
-.files span { color: var(--muted); font-size: 0.95rem; }
-.opt { font: 500 0.7rem/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; margin-left: 6px; vertical-align: 2px; }
-
-/* Workflow */
-.flow { display: grid; gap: 40px; }
-@media (min-width: 900px) { .flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } }
-.flow h3 { margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
-.flow h3 small { font: 400 0.8rem/1 var(--mono); color: var(--muted); }
-.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 0; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 2px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
-.steps li::before { content: counter(s, decimal-leading-zero); grid-row: span 2; font: 500 0.8rem/1.6 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.steps > li > code, .steps > li > div > code { justify-self: start; background: none !important; padding: 0 !important; color: var(--blue); font-weight: 500; font-size: 0.95rem; }
-.steps p { color: var(--muted); font-size: 0.95rem; }
-.loop-note { margin-top: 14px; font: 400 0.85rem/1.5 var(--mono); color: var(--muted); }
-
-/* Pixel check report */
-.report { background: var(--code); color: var(--code-fg); border-radius: 10px; padding: 22px; min-width: 0; }
-.report__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; font: 400 0.82rem/1.5 var(--mono); color: var(--code-dim); margin-bottom: 16px; }
-.report__top b { color: var(--code-fg); font-weight: 500; }
-.scroll { overflow-x: auto; }
-.report table { width: 100%; min-width: 640px; border-collapse: collapse; font: 400 0.82rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
-.report th { text-align: left; font-weight: 500; color: var(--code-dim); padding: 8px 10px; border-bottom: 1px solid rgba(141, 162, 189, 0.3); }
-.report td { padding: 9px 10px; border-bottom: 1px solid rgba(141, 162, 189, 0.15); }
-.report .bad { color: var(--redline); }
-.verdicts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.verdict { font: 500 0.78rem/1 var(--mono); padding: 7px 10px; border-radius: 4px; border: 1px solid rgba(141, 162, 189, 0.35); color: var(--code-fg); }
-.verdict.fail { border-color: var(--redline); color: var(--redline); }
-.verdict.pass::before { content: "\2713  "; color: var(--ok); }
-.tolerance { display: grid; gap: 6px; margin-top: 24px; color: var(--muted); font-size: 0.95rem; }
-.example { font: 500 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--code-dim); }
-
-/* Principles */
-.grid-2 { display: grid; gap: 28px; }
-@media (min-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
-.rules li { display: grid; gap: 4px; }
-.rules strong { font-family: var(--display); font-stretch: 100%; font-size: var(--step-1); }
-.rules p { color: var(--muted); }
-pre.code { margin: 0; background: var(--code); color: var(--code-fg); padding: 20px 22px; border-radius: 10px; overflow-x: auto; font-size: 0.82rem; line-height: 1.65; min-width: 0; }
-pre.code .c { color: var(--code-dim); }
-pre.code .k { color: #9CC3F5; }
-pre.code .f { color: #F5B97F; }
-.nos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-.nos span { font: 500 0.8rem/1 var(--mono); padding: 8px 10px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
-.nos span::before { content: "no "; color: var(--redline); }
-
-/* Skills */
-.skills { display: grid; gap: 40px; }
-@media (min-width: 900px) { .skills { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-.skills h3 { margin-bottom: 8px; }
-.skill-list { margin: 0; display: grid; }
-.skill-list div { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-@media (max-width: 480px) { .skill-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
-.skill-list dt { font: 500 0.9rem/1.5 var(--mono); color: var(--blue); }
-.skill-list dd { margin: 0; color: var(--muted); font-size: 0.95rem; }
+/* Pixel check */
+.lab { display: grid; gap: 28px; }
+@media (min-width: 960px) { .lab { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; } }
+.lab svg { width: 100%; height: auto; display: block; border-radius: 20px; background: #fff0c2; }
+.lab svg text { font-family: var(--sans); font-weight: 800; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; font-size: .95rem; }
+.key span::before { content: ""; display: inline-block; width: 18px; height: 12px; border-radius: 3px; margin-right: 8px; background: #1a1712; border: 1px solid var(--line); }
+.key .f::before { background: none; border: 2px solid #d96500; }
+.ctl { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.ctl:first-child { padding-top: 0; }
+.ctl label { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+.ctl input { width: 100%; height: 34px; margin: 2px 0; accent-color: var(--main); cursor: pointer; }
+.ctl output { font-weight: 700; color: var(--warn); } .ctl output.y { color: var(--good); }
+.ctl p { font-size: .95rem; color: var(--soft); }
+.verdict { margin-top: 22px; padding: 18px 20px; border-radius: 16px; background: #ffa940; color: var(--deep); font-weight: 600; transition: background .3s; }
+.verdict.y { background: light-dark(#1a1712, #ffcf33); color: light-dark(#ffcf33, #1a1712); }
+.verdict strong { display: block; font-size: 1.35rem; line-height: 1.2; }
 
 /* Setup */
-.setup { display: grid; gap: 40px; }
-@media (min-width: 900px) { .setup { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
-.setup .steps li { padding-block: 16px; }
-.setup .steps li > div { color: var(--ink); min-width: 0; }
-.setup .steps small { color: var(--muted); font-size: 0.9rem; display: block; margin-top: 4px; }
-.clone { display: flex; align-items: stretch; margin-top: 10px; border-radius: 8px; overflow: hidden; background: var(--code); min-width: 0; }
-.clone pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; padding: 14px 16px; color: var(--code-fg); font-size: 0.8rem; line-height: 1.6; }
-.clone button {
-  flex: none; border: 0; border-left: 1px solid rgba(141, 162, 189, 0.25); background: transparent;
-  color: var(--code-fg); font: 500 0.8rem/1 var(--mono); padding: 0 16px; cursor: pointer;
-}
-.clone button:hover { background: rgba(141, 162, 189, 0.12); }
-.reqs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-.reqs li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
-.reqs li span:last-child { color: var(--muted); text-align: right; }
+.setup { background: var(--field); }
+.cols { display: grid; gap: 48px; }
+@media (min-width: 960px) { .cols { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 72px; } }
+.todo { counter-reset: n; }
+.todo > li { counter-increment: n; position: relative; padding: 0 0 34px 62px; }
+.todo > li::before { content: counter(n); position: absolute; left: 0; top: -4px; width: 40px; height: 40px; border-radius: 50%; background: light-dark(#1a1712, #ffcf33); color: light-dark(#ffcf33, #1a1712); display: grid; place-items: center; font-weight: 800; }
+.todo > li:not(:last-child)::after { content: ""; position: absolute; left: 18px; top: 44px; bottom: 12px; width: 4px; border-radius: 2px; background: light-dark(#1a171224, #ffffff26); }
+.todo h3 { margin-bottom: 6px; }
+.todo .term { margin-top: 14px; }
+.reqs { background: light-dark(#fff, #221e17); border-radius: 22px; padding: 26px; align-self: start; }
+.reqs li { padding: 12px 0; border-top: 1px solid var(--line); }
+.reqs h3 { margin-bottom: 14px; }
+.reqs b { display: block; } .reqs span { color: var(--soft); font-size: .97rem; }
 
-/* Footer */
-.site-foot { padding-block: 40px 56px; color: var(--muted); font-size: 0.92rem; }
-.site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+/* Commands */
+.ref { display: grid; gap: 48px; }
+@media (min-width: 960px) { .ref { grid-template-columns: 1fr 1fr; gap: 64px; } }
+.ref h3 { font-size: 1.35rem; margin-bottom: 14px; }
+.ref dl > div { padding: 15px 0; border-top: 1px solid var(--line); }
+.ref dt { color: var(--main); }
+.ref dd { color: var(--soft); }
+.ref .cmd { white-space: normal; font-size: 1rem; }
+
+/* Rules, help */
+.rules { background: var(--tint); }
+.rules .cols { align-items: center; }
+.rules .cols > div > h2 { margin-bottom: 30px; }
+.rules li { margin-bottom: 20px; } .rules li p { color: var(--soft); }
+.code { background: var(--deep); color: #fff6dc; border-radius: 20px; padding: 26px; overflow-x: auto; line-height: 1.75; tab-size: 2; }
+.code i { font-style: normal; color: #b3a88f; } .code b { font-weight: 600; color: #ff9a2e; }
+details { border-top: 1px solid var(--line); }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { padding: 17px 0; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--main); transition: transform .25s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { padding: 0 40px 20px 0; color: var(--soft); }
+footer { background: var(--field); color: var(--ink); padding-block: 56px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
+footer strong { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; letter-spacing: -.02em; display: block; margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scene button { display: none; }
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="site-head">
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="figma-wp-blueprint home">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" style="color: var(--blue)"/><path d="M8 10h16M8 16h10M8 22h13" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <a class="brand" href="#main">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff9a2e"/><path d="M7 8h11v7H7z" fill="none" stroke="#1a1712" stroke-width="2"/><path d="M14 17h11v8H14z" fill="#1a1712"/></svg>
       figma-wp-blueprint
     </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="#section">How it works</a>
+    <nav aria-label="Main">
       <a href="#workflow">Workflow</a>
-      <a href="#skills">Skills</a>
+      <a href="#section">Files</a>
+      <a href="#pixel">Pixel check</a>
       <a href="#setup">Setup</a>
-      <a class="gh" href="https://github.com/saidMounaim/figma-wp-blueprint">GitHub</a>
+      <a href="#commands">Commands</a>
+      <a href="#help">Help</a>
+      <a href="https://github.com/saidMounaim/figma-wp-blueprint">GitHub</a>
     </nav>
+    <fieldset class="seg" id="agent">
+      <legend>Show commands for</legend>
+      <label><input type="radio" name="agent" value="/" checked><span>Claude</span></label>
+      <label><input type="radio" name="agent" value="$"><span>Codex</span></label>
+    </fieldset>
   </div>
 </header>
 
-<main id="top">
-  <div class="hero">
-    <div class="wrap">
-      <div>
-        <p class="eyebrow">Claude Code and Codex skills for WordPress</p>
-        <h1>Figma frame in.<br><span class="out">Custom WordPress theme out.</span></h1>
-        <p class="lede">Paste a Figma URL. Your coding agent extracts the design tokens, builds every section as an editable page-builder layout, and measures the result against Figma at each breakpoint before anything is merged.</p>
-        <div class="cta-row">
-          <a class="btn" href="https://github.com/saidMounaim/figma-wp-blueprint">Get it on GitHub</a>
-          <a class="btn btn--ghost" href="#setup">Set up a project</a>
-        </div>
-        <p class="stack-line">ACF Pro, SCF, or no plugin · pure CSS or Tailwind · Custom Post Types · vanilla JS</p>
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Turn a Figma design into a custom WordPress theme</h1>
+      <p class="lede">Paste a Figma link into Claude Code or Codex. It builds the theme one section at a time, measures each section against your design, and asks before it commits anything.</p>
+      <div class="row">
+        <a class="btn" href="#setup">Set up a project</a>
+        <a class="btn line" href="#workflow">See how it works</a>
       </div>
+    </div>
 
-      <div class="frame" aria-label="Illustration: a Figma frame with measurement redlines">
-        <div class="frame__label"><span><b>#</b> Home - 1440</span><span>node-id=12-34</span></div>
-        <div class="board">
-          <div class="dim"><span>1440</span></div>
-          <div class="layers">
-            <div class="layer">Header <em>header.php</em></div>
-            <div class="layer layer--hero">
-              <span class="tag">Hero</span>
-              <span class="gap-v">64</span>
-              <span class="gap-h">80</span>
-              <div class="bar"></div>
-              <div class="bar s"></div>
-              <div class="pill"></div>
-            </div>
-            <div class="cols">
-              <div class="layer">Card</div>
-              <div class="layer">Card</div>
-              <div class="layer">Card</div>
-            </div>
-            <div class="layer">Testimonials <em>layout_testimonials</em></div>
-            <div class="layer">Footer <em>footer.php</em></div>
+    <figure class="scene" id="scene">
+      <svg viewBox="0 0 640 540" role="img" aria-label="A page outlined in Figma on the left. Its header, hero, cards, and footer move one by one to the right and become a finished WordPress page.">
+        <defs>
+          <g id="s0"><rect x="14" y="58" width="258" height="34" rx="5" fill="var(--a)" stroke="var(--st)" stroke-width="2"/><circle cx="33" cy="75" r="7" fill="var(--b)" stroke="var(--st)" stroke-width="2"/><path d="M170 75h20M202 75h20M234 75h20" stroke="var(--txt)" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s1"><clipPath id="hc"><rect x="14" y="100" width="258" height="176" rx="5"/></clipPath><g clip-path="url(#hc)" stroke="var(--st)" stroke-width="2"><rect x="14" y="100" width="258" height="176" fill="var(--sky)"/><circle cx="206" cy="176" r="38" fill="var(--sun)"/><path d="M96 246C140 178 168 210 196 206s44-34 90-6v60H96z" fill="var(--hill)"/><path d="M0 240c40-14 70 10 118 2s90-14 170 2v50H0z" fill="var(--sea)"/></g><path d="M32 130h112M32 150h78" stroke="var(--txt)" stroke-width="12" stroke-linecap="round"/><rect x="26" y="174" width="66" height="24" rx="7" fill="var(--b)" stroke="var(--st)" stroke-width="2"/><rect x="14" y="100" width="258" height="176" rx="5" fill="none" stroke="var(--st)" stroke-width="2"/></g>
+          <g id="s2" stroke="var(--st)" stroke-width="2"><rect x="14" y="284" width="80" height="112" rx="5" fill="var(--a)"/><rect x="103" y="284" width="80" height="112" rx="5" fill="var(--b)"/><rect x="192" y="284" width="80" height="112" rx="5" fill="var(--c)"/><path d="M34 352c0-46 40-46 40 0z" fill="var(--hill)"/><circle cx="143" cy="330" r="20" fill="var(--sky)"/><path d="M212 350l20-42 20 42z" fill="var(--a)"/></g>
+          <g id="s3"><rect x="14" y="404" width="258" height="72" rx="5" fill="var(--bar)" stroke="var(--st)" stroke-width="2"/><circle cx="46" cy="440" r="15" fill="var(--b)" stroke="var(--st)" stroke-width="2"/><path d="M80 432h126M80 450h84" stroke="var(--a)" stroke-width="8" stroke-linecap="round"/></g>
+        </defs>
+
+        <text x="4" y="26" font-size="22" fill="var(--ink)">Figma</text>
+        <rect x="2" y="44" width="282" height="444" rx="4" fill="#fff"/>
+        <g class="wire"><use href="#s0"/><use href="#s1"/><use href="#s2"/><use href="#s3"/><path d="M80 432h126M80 450h84" stroke="#ddd5c4" stroke-width="8" stroke-linecap="round"/></g>
+
+        <text x="338" y="26" font-size="22" fill="var(--ink)">WordPress</text>
+        <rect x="336" y="44" width="282" height="444" rx="4" fill="#fff"/>
+        <g class="ghost" fill="none" stroke="#d8cdb4" stroke-width="2" stroke-dasharray="5 6"><rect x="348" y="58" width="258" height="34" rx="5"/><rect x="348" y="100" width="258" height="176" rx="5"/><rect x="348" y="284" width="258" height="112" rx="5"/><rect x="348" y="404" width="258" height="72" rx="5"/></g>
+        <g class="done" transform="translate(334)"><g class="fly" style="--i:0"><use href="#s0"/></g><g class="fly" style="--i:1"><use href="#s1"/></g><g class="fly" style="--i:2"><use href="#s2"/></g><g class="fly" style="--i:3"><use href="#s3"/></g></g>
+
+        <g fill="none" stroke="#ff9a2e" stroke-width="5"><rect class="pick" style="--i:0" x="10" y="54" width="266" height="42" rx="6"/><rect class="pick" style="--i:1" x="10" y="96" width="266" height="184" rx="6"/><rect class="pick" style="--i:2" x="10" y="280" width="266" height="120" rx="6"/><rect class="pick" style="--i:3" x="10" y="400" width="266" height="80" rx="6"/></g>
+        <g class="cursor"><path d="M0 0l9 30 7-12 13-5z" fill="#1a1712" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></g>
+        <g class="ok"><rect x="420" y="466" width="214" height="52" rx="26" fill="#ff9a2e"/><path d="M442 492l8 8 14-16" fill="none" stroke="#1a1712" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="476" y="499" font-size="20" fill="#1a1712">Matches Figma</text></g>
+      </svg>
+      <figcaption><span>Each section you designed becomes a section editors can use in wp-admin.</span><button type="button" id="replay">Replay</button></figcaption>
+    </figure>
+  </div>
+</div>
+
+<section id="workflow">
+  <div class="wrap">
+    <div class="head">
+      <h2>Five commands take you from link to theme</h2>
+      <p>You type a command in the chat, the agent does the work, and you approve the result. Two commands run once per site. The other three repeat for every page or post type.</p>
+    </div>
+
+    <div class="walk" id="walk">
+      <div class="tabs" role="tablist" aria-label="Workflow commands">
+        <p role="presentation">Once per site</p>
+        <button type="button" role="tab" id="t0" aria-controls="p0"><span class="cmd">/onboard</span><small>Check and choose</small></button>
+        <button type="button" role="tab" id="t1" aria-controls="p1"><span class="cmd">/figma</span><small>Read the design</small></button>
+        <p role="presentation">For every feature</p>
+        <button type="button" role="tab" id="t2" aria-controls="p2"><span class="cmd">/feature</span><small>Write the spec</small></button>
+        <button type="button" role="tab" id="t3" aria-controls="p3"><span class="cmd">/implement</span><small>Build and measure</small></button>
+        <button type="button" role="tab" id="t4" aria-controls="p4"><span class="cmd">/complete</span><small>Commit and merge</small></button>
+      </div>
+      <div>
+        <article class="panel" id="p0" aria-labelledby="t0">
+          <div>
+            <h3><span class="cmd">/onboard</span> checks your setup</h3>
+            <p>It looks at the theme folder, Git, PHP, and your Figma token, then sets the theme name, slug, and function prefix.</p>
+            <dl><div><dt>What you do</dt><dd>Choose how fields are stored and how styles are written.</dd></div></dl>
+            <button class="next" type="button">Next: read the design</button>
           </div>
-        </div>
+          <div class="vis">
+            <ul class="checks"><li>Theme folder found</li><li style="--i:1">Git ready</li><li style="--i:2">PHP ready</li><li style="--i:3">Figma token works</li></ul>
+            <p class="note" style="--i:5">Fields: ACF Pro, Secure Custom Fields, or native<br>Styles: pure CSS or Tailwind CSS v4</p>
+          </div>
+        </article>
+        <article class="panel" id="p1" aria-labelledby="t1">
+          <div>
+            <h3><span class="cmd">/figma &lt;url&gt;</span> reads the design</h3>
+            <p>It collects colors, fonts, spacing, breakpoints, sections, and likely post types, and saves reference images.</p>
+            <dl><div><dt>What you do</dt><dd>Check the section list, answer any open questions, and approve the numbered build plan.</dd></div></dl>
+            <button class="next" type="button">Next: write the spec</button>
+          </div>
+          <div class="vis">
+            <div class="sw" aria-hidden="true"><i style="background:#ffcf33"></i><i style="background:#ff9a2e;--i:1"></i><i style="background:#6b3f14;--i:2"></i><i style="background:#1a1712;--i:3;outline:1px solid var(--line)"></i></div>
+            <div class="aa" style="--i:3"><b>Aa</b><span>Heading 56px, body 17px</span></div>
+            <ul class="bps" aria-label="Breakpoints"><li style="flex:5;--i:4">1440</li><li style="flex:3;--i:5">768</li><li style="flex:1.7;--i:6">375</li></ul>
+            <p class="note" style="--i:7">Example values</p>
+          </div>
+        </article>
+        <article class="panel" id="p2" aria-labelledby="t2">
+          <div>
+            <h3><span class="cmd">/feature</span> writes the spec</h3>
+            <p>It takes the next item in the build plan and describes exactly what will be built. The first item is the theme foundation. Later ones are pages and post types.</p>
+            <dl><div><dt>What you do</dt><dd>Read the spec and approve it. Building starts only after that.</dd></div></dl>
+            <button class="next" type="button">Next: build it</button>
+          </div>
+          <div class="vis">
+            <h3 style="margin:0;font-size:1.15rem">Example: Home page sections</h3>
+            <ul class="checks"><li style="--i:1">Hero: heading, text, image, button</li><li style="--i:2">Services: three cards from a post type</li><li style="--i:3">Testimonials: quote, name, photo</li><li style="--i:4">All sections match at 1440, 768, 375</li></ul>
+          </div>
+        </article>
+        <article class="panel" id="p3" aria-labelledby="t3">
+          <div>
+            <h3><span class="cmd">/implement</span> builds and measures</h3>
+            <p>It works in small steps on a separate Git branch, adds the Figma copy and images, and compares every section with the design at each breakpoint.</p>
+            <dl><div><dt>What you do</dt><dd>Approve the content before it is written to your local site, then review the finished pages.</dd></div></dl>
+            <button class="next" type="button">Next: finish it</button>
+          </div>
+          <div class="vis">
+            <ul class="bps" aria-hidden="true"><li style="flex:5">1440</li><li style="flex:3;--i:2">768</li><li style="flex:1.7;--i:4">375</li></ul>
+            <ul class="checks"><li style="--i:1">Desktop matches the design</li><li style="--i:3">Tablet matches the design</li><li style="--i:5">Mobile matches the design</li></ul>
+          </div>
+        </article>
+        <article class="panel" id="p4" aria-labelledby="t4">
+          <div>
+            <h3><span class="cmd">/complete</span> lands the work</h3>
+            <p>It runs the final checks and archives the spec in <code>blueprint/history/</code>, so you can see later what was built and why.</p>
+            <dl><div><dt>What you do</dt><dd>Approve the commit and merge. Then start the next item with <span class="cmd">/feature</span>.</dd></div></dl>
+            <button class="next" type="button">Back to the first step</button>
+          </div>
+          <div class="vis">
+            <svg class="git" viewBox="0 0 360 170" role="img" aria-label="A feature branch leaves main and merges back after your approval">
+              <path d="M20 120H340" stroke="var(--ink)"/>
+              <path class="br" pathLength="1" d="M60 120C100 120 90 50 130 50H220C265 50 255 120 300 120" stroke="#ff9a2e"/>
+              <g stroke="var(--card)" stroke-width="4"><circle cx="60" cy="120" r="11" fill="var(--ink)"/><circle cx="145" cy="50" r="11" fill="#ff9a2e"/><circle cx="205" cy="50" r="11" fill="#ff9a2e"/><circle cx="300" cy="120" r="13" fill="var(--good)"/></g>
+              <text x="112" y="24">feature/home-page</text><text x="20" y="156">main</text><text x="236" y="156">you approve</text>
+            </svg>
+          </div>
+        </article>
       </div>
     </div>
   </div>
+</section>
 
-  <section class="block" id="section">
-    <div class="wrap">
-      <div class="block__head">
-        <p class="eyebrow">How it works</p>
-        <h2>One Figma section becomes one layout, with the same name everywhere</h2>
-        <p>Every section in the design is built the same way: editable fields, a page-builder layout, a PHP template part, styles, and JavaScript only when the section actually moves. Editors add sections in wp-admin; nothing is hard-coded to a page. Shown here with ACF and pure CSS; you can choose plugin-free fields and Tailwind CSS instead.</p>
-      </div>
-      <div class="map">
-        <div class="node">
-          <p class="eyebrow">Figma node</p>
-          <h3 style="margin-top:10px">Hero</h3>
-          <p class="url">figma.com/design/&lt;file-key&gt;/Site?node-id=12-34</p>
-          <dl>
-            <dt>frames</dt><dd>1440 · 768 · 375</dd>
-            <dt>padding</dt><dd>64 / 80</dd>
-            <dt>fields</dt><dd>eyebrow, heading, text, image, button</dd>
-            <dt>layout</dt><dd>hero</dd>
-          </dl>
-        </div>
-        <ul class="files">
-          <li><code>acf-json/<b>group_section_hero</b>.json</code><span>The section's fields, saved as local JSON with fixed keys.</span></li>
-          <li><code>acf-json/group_page_builder.json</code><span>Adds <code>layout_hero</code>, which clones those fields into the page builder.</span></li>
-          <li><code>template-parts/sections/<b>hero</b>.php</code><span>Markup that reads <code>get_sub_field()</code> and escapes every value.</span></li>
-          <li><code>assets/css/sections/<b>hero</b>.css</code><span>Styles scoped to <code>.hero</code>, built only from Figma tokens.</span></li>
-          <li><div><code>assets/js/sections/<b>hero</b>.js</code> <span class="opt">optional</span></div><span>Vanilla JS, loaded only on pages that use the layout.</span></li>
-        </ul>
-      </div>
+<section class="band" id="section">
+  <div class="wrap">
+    <div class="head">
+      <h2>One Figma section, one name, everywhere</h2>
+      <p>If the section is called Hero in the design, every file that belongs to it is called hero too. Change the choices below to see where things go in your theme.</p>
     </div>
-  </section>
-
-  <section class="block" id="workflow">
-    <div class="wrap">
-      <div class="block__head">
-        <p class="eyebrow">Workflow</p>
-        <h2>One feature at a time, behind review gates</h2>
-        <p>Three commands build every page. Each feature gets a spec, its own Git branch, a measured comparison with Figma, and an archived record in <code>blueprint/history/</code>. You approve the spec, each review, and the final commit.</p>
-      </div>
-      <div class="flow">
-        <div>
-          <h3>Set up <small>once per site</small></h3>
-          <ol class="steps">
-            <li><code>/onboard</code><p>Checks the theme folder, Git, PHP, and your Figma token. Asks for ACF Pro, Secure Custom Fields, or native fields, and pure CSS or Tailwind. Sets the theme name, slug, and prefix.</p></li>
-            <li><code>/figma &lt;url&gt;</code><p>Reads colors, type, spacing, breakpoints, and sections. Proposes a numbered build plan for you to approve.</p></li>
-          </ol>
-        </div>
-        <div>
-          <h3>Build <small>repeat per feature</small></h3>
-          <ol class="steps">
-            <li><code>/feature</code><p>Writes the spec for the next item. The first one is the theme foundation; later ones are pages and post types.</p></li>
-            <li><code>/implement</code><p>Builds it in small steps, adds the Figma copy and images, and measures every section against Figma at each breakpoint.</p></li>
-            <li><code>/complete</code><p>Runs the final checks, archives the spec, then asks before it commits and merges.</p></li>
-          </ol>
-          <p class="loop-note">Then /feature again for the next item.</p>
-        </div>
-      </div>
+    <div class="picks">
+      <div><b aria-hidden="true">Section</b><fieldset class="seg"><legend>Section</legend>
+        <label><input type="radio" name="sec" value="hero" checked><span>Hero</span></label><label><input type="radio" name="sec" value="services"><span>Services</span></label><label><input type="radio" name="sec" value="testimonials"><span>Testimonials</span></label></fieldset></div>
+      <div><b aria-hidden="true">Fields</b><fieldset class="seg"><legend>Fields</legend>
+        <label><input type="radio" name="fld" value="acf-pro" checked><span>ACF Pro</span></label><label><input type="radio" name="fld" value="scf"><span>SCF (free)</span></label><label><input type="radio" name="fld" value="native"><span>No plugin</span></label></fieldset></div>
+      <div><b aria-hidden="true">Styles</b><fieldset class="seg"><legend>Styles</legend>
+        <label><input type="radio" name="sty" value="css" checked><span>Pure CSS</span></label><label><input type="radio" name="sty" value="tailwind"><span>Tailwind</span></label></fieldset></div>
     </div>
-  </section>
+    <ul class="files" id="files" aria-live="polite">
+      <li><b>Fields</b><code>acf-json/group_section_<mark>hero</mark>.json</code><span>What editors can change, saved as local JSON.</span></li>
+      <li><b>Page builder</b><code>acf-json/group_page_builder.json</code><span>Adds layout_hero, so editors can place the section on any page.</span></li>
+      <li><b>Markup</b><code>template-parts/sections/<mark>hero</mark>.php</code><span>Reads the fields and escapes every value.</span></li>
+      <li><b>Styles</b><code>assets/css/sections/<mark>hero</mark>.css</code><span>Uses only the colors, type, and spacing from Figma.</span></li>
+      <li><b>Behavior</b><code>assets/js/sections/<mark>hero</mark>.js</code><span>Vanilla JS, created only when the section needs it.</span></li>
+    </ul>
+  </div>
+</section>
 
-  <section class="block" id="pixel">
-    <div class="wrap">
-      <div class="block__head">
-        <p class="eyebrow">Pixel check</p>
-        <h2>Measured against Figma, not eyeballed</h2>
-        <p><code>/pixel-check</code> renders the local page at each designed width, reads computed styles and boxes, and compares them with the Figma values. It reports the exact difference and the file to fix. It never edits code.</p>
-      </div>
-      <div class="report">
-        <div class="report__top">
-          <span><b>/pixel-check</b> http://your-site.local/</span>
-          <span class="example">Example report</span>
-        </div>
-        <div class="scroll">
-          <table>
-            <caption class="example" style="text-align:left;padding-bottom:10px">Breakpoint 1440</caption>
-            <thead><tr><th>Element</th><th>Property</th><th>Figma</th><th>Browser</th><th>Diff</th><th>File to fix</th></tr></thead>
-            <tbody>
-              <tr><td>.hero__title</td><td>font-size</td><td>56px</td><td>52px</td><td class="bad">-4px</td><td>assets/css/sections/hero.css</td></tr>
-              <tr><td>.hero__inner</td><td>padding-top</td><td>64px</td><td>64px</td><td>0</td><td>-</td></tr>
-              <tr><td>.hero__eyebrow</td><td>color</td><td>#1D4F91</td><td>#1D4F91</td><td>0</td><td>-</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="verdicts">
-          <span class="verdict fail">1440: fail (1 difference)</span>
-          <span class="verdict pass">768: pass</span>
-          <span class="verdict pass">375: pass</span>
-        </div>
-      </div>
-      <div class="tolerance">
-        <p>Tolerance: 2px for spacing, size, and position. Font family, weight, color, and radius must match exactly.</p>
-      </div>
+<section id="pixel">
+  <div class="wrap">
+    <div class="head">
+      <h2>Your theme is measured, not eyeballed</h2>
+      <p><span class="cmd">/pixel-check</span> opens the local page at each designed width and compares it with the Figma values. Try it: move the sliders until the page matches the orange outline.</p>
     </div>
-  </section>
-
-  <section class="block" id="rules">
-    <div class="wrap grid-2">
+    <div class="lab">
       <div>
-        <div class="block__head" style="margin-bottom:28px">
-          <p class="eyebrow">House rules</p>
-          <h2>Plain WordPress your team can maintain</h2>
-        </div>
-        <ul class="rules">
-          <li><strong>Classic PHP theme</strong><p>Template parts and <code>get_template_part()</code>. Any WordPress developer can read it.</p></li>
-          <li><strong>Tokens from Figma</strong><p>Colors, type, and spacing become CSS custom properties, or your Tailwind theme. Sections use only those values.</p></li>
-          <li><strong>Safe by default</strong><p>Output is escaped, input is sanitized, forms use nonces, and queries are reviewed in <code>/audit</code>.</p></li>
-          <li><strong>Fields in version control</strong><p>Fields are defined in theme files, as ACF JSON or PHP, and committed with the code.</p></li>
-        </ul>
-        <div class="nos"><span>page builder plugin</span><span>starter theme</span><span>jQuery</span></div>
+        <svg id="mock" viewBox="0 0 720 400" role="img" aria-label="A hero section drawn over the outline of its Figma design">
+          <circle cx="590" cy="190" r="92" fill="#ffcf33"/><path d="M330 400c80-150 150-90 210-110s110-70 190-20v130z" fill="#a8652a"/><path d="M0 352c120-36 220 20 360 4s230-34 360 0v44H0z" fill="#6b3f14"/>
+          <text class="mt" x="48" fill="#1a1712">Slow days by the sea</text>
+          <rect class="mb" x="48" width="170" height="54" fill="#1a1712"/><text class="ml" x="133" text-anchor="middle" font-size="20" fill="#fff">Book a stay</text>
+          <g fill="none" stroke="#d96500" stroke-width="2" stroke-dasharray="6 5"><text class="ft" x="48" stroke-width="1.5" stroke-dasharray="none">Slow days by the sea</text><rect class="fb" x="48" width="170" height="54"/></g>
+        </svg>
+        <p class="key"><span class="f">Figma design</span><span>Your theme in the browser</span></p>
       </div>
-      <pre class="code" aria-label="Excerpt of template-parts/sections/hero.php"><span class="c">// template-parts/sections/hero.php</span>
-<span class="k">$heading</span> = <span class="f">get_sub_field</span>( 'heading' );
-<span class="k">$text</span>    = <span class="f">get_sub_field</span>( 'text' );
+      <div>
+        <div class="ctl"><label for="r0">Title size <output for="r0" id="o0"></output></label><input id="r0" type="range" min="46" max="62" value="50"><p>Figma says 56px. Up to 2px off is allowed.</p></div>
+        <div class="ctl"><label for="r1">Space above <output for="r1" id="o1"></output></label><input id="r1" type="range" min="40" max="88" value="76"><p>Figma says 64px. Up to 2px off is allowed.</p></div>
+        <div class="ctl"><label for="r2">Button radius <output for="r2" id="o2"></output></label><input id="r2" type="range" min="0" max="27" value="12"><p>Figma says 12px. Radius, color, font, and weight must be exact.</p></div>
+        <div class="verdict" id="verdict" role="status"></div>
+      </div>
+    </div>
+    <p style="margin-top:28px;color:var(--soft);max-width:46rem">The real report lists each difference with the file to fix. It only reads and never edits your code. <span class="cmd">/implement</span> makes the corrections.</p>
+  </div>
+</section>
 
-<span class="k">if</span> ( ! <span class="k">$heading</span> ) {
-	<span class="k">return</span>;
+<section class="setup" id="setup">
+  <div class="wrap">
+    <div class="head"><h2>Start a project in five steps</h2></div>
+    <div class="cols">
+      <ol class="todo">
+        <li><h3>Create the site in LocalWP</h3><p>Activate ACF Pro or the free Secure Custom Fields plugin, never both. Skip them if you want native fields. Turn on <code>WP_DEBUG_LOG</code> so the agent can read PHP notices.</p></li>
+        <li><h3>Install the workflow in an empty theme folder</h3><p>This sets up both Claude Code and Codex, and never overwrites an existing file.</p>
+          <div class="term"><pre id="cmd" tabindex="0">cd "wp-content/themes/your-theme"
+npx figma-wp-blueprint init</pre><button type="button" id="copy" aria-live="polite">Copy</button></div></li>
+        <li><h3>Add your Figma token</h3><p>In Figma, go to Settings &gt; Security &gt; Personal access tokens and create one with the scope File content: Read-only. Save it in <code>.env</code> in the theme folder as <code>FIGMA_TOKEN=figd_...</code>. Never paste it in the chat.</p></li>
+        <li><h3>Open the theme folder and run <span class="cmd">/onboard</span></h3><p>Open the theme folder itself, not the site root, or the commands will not be found.</p></li>
+        <li><h3>Run <span class="cmd">/figma</span> with your design link</h3><p>Design, file, proto, and board links all work, with or without <code>?node-id=</code>.</p></li>
+      </ol>
+      <aside class="reqs">
+        <h3>What you need</h3>
+        <ul>
+          <li><b>LocalWP</b><span>WordPress 6.5+ and PHP 8.1+</span></li>
+          <li><b>Claude Code or Codex</b><span>CLI or VS Code extension</span></li>
+          <li><b>Node.js 18+, Git, and PHP CLI</b><span>LocalWP's site shell includes PHP</span></li>
+          <li><b>Figma account</b><span>With view access to the design file</span></li>
+          <li><b>Playwright MCP</b><span>Recommended. Lets the agent measure pages in a browser</span></li>
+          <li><b>ACF Pro or Secure Custom Fields</b><span>Optional. Native fields need no plugin</span></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="commands">
+  <div class="wrap">
+    <div class="head">
+      <h2>All twelve commands</h2>
+      <p>Type these in the chat, not in a terminal. Claude Code uses a slash and Codex uses a dollar sign. The switch at the top of this page changes every example.</p>
+    </div>
+    <div class="ref">
+      <div>
+        <h3>Every project</h3>
+        <dl>
+          <div><dt class="cmd">/onboard</dt><dd>Set up a new project</dd></div>
+          <div><dt class="cmd">/figma &lt;url&gt;</dt><dd>Read the design and propose the build plan</dd></div>
+          <div><dt class="cmd">/feature [number or name]</dt><dd>Write the spec for the next plan item</dd></div>
+          <div><dt class="cmd">/implement</dt><dd>Build the approved spec and measure it against Figma</dd></div>
+          <div><dt class="cmd">/complete</dt><dd>Check, archive, commit, and merge with your approval</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>When you need them</h3>
+        <dl>
+          <div><dt class="cmd">/status</dt><dd>See where you are, what comes next, and whether the setup is healthy</dd></div>
+          <div><dt class="cmd">/fix "&lt;problem&gt;"</dt><dd>Find the cause of a bug and spec the repair, or undo a feature</dd></div>
+          <div><dt class="cmd">/seed [page or post type]</dt><dd>Fill the local site with the Figma copy, images, and menus</dd></div>
+          <div><dt class="cmd">/pixel-check &lt;url&gt;</dt><dd>Measure a page against Figma and report differences</dd></div>
+          <div><dt class="cmd">/check</dt><dd>Test the current feature on the running site</dd></div>
+          <div><dt class="cmd">/audit</dt><dd>Review security, performance, and code quality</dd></div>
+          <div><dt class="cmd">/seo-check</dt><dd>Check titles, descriptions, headings, alt text, and links</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rules" id="rules">
+  <div class="wrap cols">
+    <div>
+      <h2>The result is plain WordPress</h2>
+      <ul>
+        <li><h3>A classic PHP theme</h3><p>Template parts any WordPress developer can read. No page builder plugin, starter theme, or jQuery.</p></li>
+        <li><h3>Design values in one place</h3><p>Figma colors, type, and spacing become CSS custom properties or your Tailwind theme.</p></li>
+        <li><h3>Safe output and input</h3><p>Output is escaped, input is sanitized, and forms use nonces.</p></li>
+        <li><h3>Fields in version control</h3><p>Fields live in theme files and are committed with the code.</p></li>
+      </ul>
+    </div>
+    <pre class="code" tabindex="0" aria-label="Excerpt of template-parts/sections/hero.php"><i>// template-parts/sections/hero.php</i>
+$heading = <b>get_sub_field</b>( 'heading' );
+$text    = <b>get_sub_field</b>( 'text' );
+
+if ( ! $heading ) {
+	return;
 }
 ?&gt;
 &lt;section class="hero" data-section="hero"&gt;
-  &lt;h1 class="hero__title"&gt;
-    &lt;?php <span class="k">echo</span> <span class="f">esc_html</span>( <span class="k">$heading</span> ); ?&gt;
-  &lt;/h1&gt;
-  &lt;div class="hero__text"&gt;
-    &lt;?php <span class="k">echo</span> <span class="f">wp_kses_post</span>( <span class="k">$text</span> ); ?&gt;
-  &lt;/div&gt;
+	&lt;h1 class="hero__title"&gt;
+		&lt;?php echo <b>esc_html</b>( $heading ); ?&gt;
+	&lt;/h1&gt;
+	&lt;div class="hero__text"&gt;
+		&lt;?php echo <b>wp_kses_post</b>( $text ); ?&gt;
+	&lt;/div&gt;
 &lt;/section&gt;</pre>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section class="block" id="skills">
-    <div class="wrap">
-      <div class="block__head">
-        <p class="eyebrow">Skills</p>
-        <h2>Twelve commands, three of them every day</h2>
-        <p>Type them in the chat, not in a terminal. Claude Code uses a slash, as in <code>/figma</code>. Codex uses a dollar sign, as in <code>$figma</code>.</p>
-      </div>
-      <div class="skills">
-        <div>
-          <h3>Every project</h3>
-          <dl class="skill-list">
-            <div><dt>/onboard</dt><dd>Set up a new project</dd></div>
-            <div><dt>/figma &lt;url&gt;</dt><dd>Extract tokens, breakpoints, fonts, sections, and post types, then propose the plan</dd></div>
-            <div><dt>/feature</dt><dd>Write the spec for the next plan item</dd></div>
-            <div><dt>/implement</dt><dd>Build the approved spec and measure it against Figma</dd></div>
-            <div><dt>/complete</dt><dd>Archive, commit, and merge with your approval</dd></div>
-          </dl>
-        </div>
-        <div>
-          <h3>When you need them</h3>
-          <dl class="skill-list">
-            <div><dt>/status</dt><dd>Where you are, what comes next, and whether the setup is healthy</dd></div>
-            <div><dt>/fix</dt><dd>Find the cause of a bug and spec the repair, or undo a feature</dd></div>
-            <div><dt>/seed</dt><dd>Fill the local site with the Figma copy, images, and menus</dd></div>
-            <div><dt>/pixel-check</dt><dd>Measure the local page against Figma and report differences</dd></div>
-            <div><dt>/check, /audit</dt><dd>Verify behavior; review security and quality</dd></div>
-            <div><dt>/seo-check</dt><dd>Check titles, descriptions, headings, alt text, and links on every page or just one</dd></div>
-          </dl>
-        </div>
-      </div>
+<section id="help">
+  <div class="wrap">
+    <div class="head"><h2>When something goes wrong</h2><p>Run <span class="cmd">/status</span> first. It checks the setup and names the next step. These are the most common problems.</p></div>
+    <div>
+      <details open><summary>The commands are not found</summary><p>Open Claude Code or Codex in the theme folder, not the site root, and restart it after installing.</p></details>
+      <details><summary>Figma returns 403 or 404</summary><p>For 403, the token expired, has the wrong scope, or your account cannot view the file. For 404, check the link and that the layer still exists.</p></details>
+      <details><summary>The theme is not listed in WordPress</summary><p>This is normal until the first feature creates <code>style.css</code>.</p></details>
+      <details><summary><code>php: command not found</code></summary><p>In LocalWP, right-click the site, choose Open site shell, and start Claude Code or Codex there.</p></details>
+      <details><summary>Custom post type pages return 404</summary><p>Go to Settings &gt; Permalinks and click Save Changes once.</p></details>
+      <details><summary>A Tailwind class has no effect</summary><p>Run <code>npm run build</code>, or keep <code>npm run dev</code> open, and write the class name in full.</p></details>
+      <details><summary>How do I update an existing project?</summary><p>Run <code>npx figma-wp-blueprint@latest update</code> in the theme folder. Skill files you edited are backed up first, and your plans and history are left alone.</p></details>
     </div>
-  </section>
-
-  <section class="block" id="setup">
-    <div class="wrap setup">
-      <div>
-        <div class="block__head" style="margin-bottom:28px">
-          <p class="eyebrow">Setup</p>
-          <h2>Start a project in five steps</h2>
-        </div>
-        <ol class="steps">
-          <li><div>Create a site in LocalWP. Activate ACF Pro or the free Secure Custom Fields plugin, or skip both.<small>Turn on <code>WP_DEBUG_LOG</code> so the workflow can read PHP notices.</small></div></li>
-          <li><div>Create an empty theme folder and install the workflow files into it.
-            <div class="clone">
-              <pre id="clone-cmd">cd "wp-content/themes/your-theme"
-npx figma-wp-blueprint init</pre>
-              <button type="button" id="copy-btn" aria-label="Copy commands">Copy</button>
-            </div></div></li>
-          <li><div>Add your Figma token to <code>.env</code> in the theme folder.<small><code>FIGMA_TOKEN=figd_...</code> with the scope File content: Read-only. The file is git-ignored.</small></div></li>
-          <li><div>Open the theme folder in Claude Code and run <code>/onboard</code>, or in Codex and run <code>$onboard</code>.<small>Open the theme folder itself, not the site root.</small></div></li>
-          <li><div>Run <code>/figma</code> with your design URL.<small>Design, file, proto, and board links all work, with or without <code>?node-id=</code>.</small></div></li>
-        </ol>
-      </div>
-      <div>
-        <h3 style="margin-bottom:14px">Requirements</h3>
-        <ul class="reqs">
-          <li><span>LocalWP</span><span>local WordPress 6.5+</span></li>
-          <li><span>ACF Pro or SCF</span><span>optional, or use native fields</span></li>
-          <li><span>Claude Code or Codex</span><span>CLI or VS Code extension</span></li>
-          <li><span>Node.js 18+</span><span>Figma helper script</span></li>
-          <li><span>PHP CLI</span><span><code>php -l</code> syntax checks</span></li>
-          <li><span>Git</span><span>one branch per feature</span></li>
-          <li><span>Figma token</span><span>view access to the file</span></li>
-          <li><span>Playwright MCP</span><span>recommended, measures against Figma</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    <p style="margin-top:28px">The <a href="https://github.com/saidMounaim/figma-wp-blueprint#readme">README</a> also covers configuration, deployment, and more fixes.</p>
+  </div>
+</section>
 </main>
 
-<footer class="site-foot">
+<footer>
   <div class="wrap">
-    <span>figma-wp-blueprint · built on the <a href="https://ai-blueprint.dev/docs/getting-started/">AI Blueprint</a> workflow</span>
-    <a href="https://github.com/saidMounaim/figma-wp-blueprint">github.com/saidMounaim/figma-wp-blueprint</a>
+    <div><strong>figma-wp-blueprint</strong>Free and open source under the MIT license. Built on the <a href="https://ai-blueprint.dev/docs/getting-started/">AI Blueprint</a> workflow.</div>
+    <a href="https://github.com/saidMounaim/figma-wp-blueprint">View the code on GitHub</a>
   </div>
 </footer>
 
 <script>
-  (function () {
-    var btn = document.getElementById('copy-btn');
-    var cmd = document.getElementById('clone-cmd');
-    if (!btn || !cmd) return;
-    btn.addEventListener('click', function () {
-      var text = cmd.textContent;
-      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
-      var fallback = function () {
-        var range = document.createRange();
-        range.selectNodeContents(cmd);
-        var sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        btn.textContent = 'Selected';
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else {
-        fallback();
-      }
+{
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // Claude Code types /command, Codex types $command.
+  const setAgent = (sign) => {
+    for (const el of $$('.cmd')) el.textContent = sign + el.textContent.trim().slice(1);
+    try { localStorage.setItem('agent', sign); } catch {}
+  };
+  let saved = '/';
+  try { saved = localStorage.getItem('agent') || '/'; } catch {}
+  for (const input of $$('#agent input')) {
+    input.checked = input.value === saved;
+    input.addEventListener('change', () => setAgent(input.value));
+  }
+  if (saved === '$') setAgent('$');
+
+  // Hero scene: plays once, then rests on the finished page.
+  const scene = $('#scene');
+  const play = () => { scene.classList.remove('play'); void scene.offsetWidth; scene.classList.add('play'); };
+  $('#replay').addEventListener('click', play);
+  play();
+
+  // Workflow tabs. Without JavaScript every step stays visible.
+  const tabs = $$('[role=tab]');
+  const panels = $$('.panel');
+  const show = (n, focus) => {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', i === n);
+      tab.tabIndex = i === n ? 0 : -1;
+      panels[i].hidden = i !== n;
     });
-  })();
+    const bar = $('.tabs');
+    bar.scrollTo({ left: tabs[n].offsetLeft - bar.offsetLeft - 18, behavior: 'smooth' });
+    if (focus) tabs[n].focus({ preventScroll: true });
+  };
+  $('#walk').classList.add('on');
+  tabs.forEach((tab, i) => {
+    panels[i].setAttribute('role', 'tabpanel');
+    tab.addEventListener('click', () => show(i));
+    tab.addEventListener('keydown', (e) => {
+      const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      show((to + tabs.length) % tabs.length, true);
+    });
+    $('.next', panels[i]).addEventListener('click', () => show((i + 1) % tabs.length, true));
+  });
+  show(0);
+
+  // File map
+  const files = $('#files');
+  const picked = (name) => $(`[name=${name}]:checked`).value;
+  const drawFiles = () => {
+    const name = picked('sec'), native = picked('fld') === 'native', tw = picked('sty') === 'tailwind';
+    const m = `<mark>${name}</mark>`;
+    const rows = [
+      native ? ['Fields', `inc/fields/sections/${m}.php`, 'What editors can change, defined in PHP with no plugin.']
+             : ['Fields', `acf-json/group_section_${m}.json`, 'What editors can change, saved as local JSON.'],
+      native ? ['Page builder', `inc/fields/sections/${m}.php`, 'The same file. Its name makes the section available on any page.']
+             : ['Page builder', 'acf-json/group_page_builder.json', `Adds layout_${name}, so editors can place the section on any page.`],
+      ['Markup', `template-parts/sections/${m}.php`, tw ? 'Reads the fields, escapes every value, and holds the Tailwind classes.' : 'Reads the fields and escapes every value.'],
+      tw ? ['Styles', 'assets/css/theme.css', 'One compiled file. The Figma values live in assets/css/src/tokens.css.']
+         : ['Styles', `assets/css/sections/${m}.css`, 'Uses only the colors, type, and spacing from Figma.'],
+      ['Behavior', `assets/js/sections/${m}.js`, 'Vanilla JS, created only when the section needs it.'],
+    ];
+    files.innerHTML = rows.map(([a, b, c]) => `<li><b>${a}</b><code>${b}</code><span>${c}</span></li>`).join('');
+    files.classList.add('swap');
+  };
+  for (const input of $$('.picks input')) { input.checked = input.defaultChecked; input.addEventListener('change', drawFiles); }
+
+  // Pixel check
+  const goal = [56, 64, 12], slack = [2, 2, 0];
+  const ranges = [0, 1, 2].map((i) => $(`#r${i}`));
+  const place = (text, button, [size, top, radius]) => {
+    text.setAttribute('font-size', size);
+    text.setAttribute('y', top + size * 0.8);
+    const y = top + size * 1.1 + 28;
+    button.setAttribute('y', y);
+    button.setAttribute('rx', radius);
+    return y;
+  };
+  place($('.ft'), $('.fb'), goal);
+  const measure = () => {
+    const now = ranges.map((r) => +r.value);
+    $('.ml').setAttribute('y', place($('.mt'), $('.mb'), now) + 34);
+    let bad = 0;
+    now.forEach((v, i) => {
+      const d = v - goal[i], ok = Math.abs(d) <= slack[i], out = $(`#o${i}`);
+      if (!ok) bad++;
+      out.textContent = `${v}px` + (d ? ` (${d > 0 ? '+' : ''}${d})` : '');
+      out.className = ok ? 'y' : '';
+    });
+    const box = $('#verdict');
+    const html = bad ? `<strong>Fail</strong>${bad} ${bad > 1 ? 'values are' : 'value is'} outside the limit` : '<strong>Pass</strong>This section matches the design';
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.classList.toggle('y', !bad);
+  };
+  ranges.forEach((r) => r.addEventListener('input', measure));
+  measure();
+
+  // Copy install commands
+  const copy = $('#copy'), cmd = $('#cmd');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cmd.textContent);
+      copy.textContent = 'Copied';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+    } catch {
+      getSelection().selectAllChildren(cmd);
+      copy.textContent = 'Selected';
+    }
+  });
+
+  // Mark the current section in the navigation
+  const links = $$('.top nav a[href^="#"]');
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const link = links.find((a) => a.hash === `#${e.target.id}`);
+      if (e.isIntersecting) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  links.forEach((a) => spy.observe($(a.hash)));
+}
 </script>
 </body>
 </html>
