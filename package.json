@@ -1,6 +1,6 @@
 {
   "name": "figma-wp-blueprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme with ACF Pro",
   "type": "module",
   "bin": {
