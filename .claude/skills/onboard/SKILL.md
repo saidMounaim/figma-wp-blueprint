@@ -28,8 +28,8 @@ hint and verify it.
    path looks like `.../app/public/wp-content/themes/<slug>/` and
    `../../../wp-config.php` exists. If the directory is elsewhere, stop and tell
    the user to create the site in LocalWP, create
-   `app/public/wp-content/themes/<theme-slug>/`, copy `AGENTS.md`, `CLAUDE.md`,
-   `.claude/`, and `blueprint/` into it, and reopen Claude Code there.
+   `app/public/wp-content/themes/<theme-slug>/`, run `npx figma-wp-blueprint init`
+   inside it, and reopen the coding agent there.
 2. Confirm Git (`git rev-parse --is-inside-work-tree`). If it is not a repo, ask
    once: `Initialize Git in the theme folder? (Recommended)`. On yes run
    `git init -b main`. If `HEAD` is unborn, offer one commit of the workflow files
@@ -57,11 +57,11 @@ Check each and report a table of `ok`, `missing`, or `ask user`:
 
 | Check | How |
 | --- | --- |
-| PHP CLI | `php -v`. If missing, tell the user to run Claude Code from LocalWP's **Open site shell**, or add LocalWP's PHP to `PATH`. |
+| PHP CLI | `php -v`. If missing, tell the user to run the coding agent from LocalWP's **Open site shell**, or add LocalWP's PHP to `PATH`. |
 | `WP_DEBUG` | read `wp-config.php`: `WP_DEBUG`, `WP_DEBUG_LOG` true locally; suggest `WP_DEBUG_DISPLAY` false so notices go to `wp-content/debug.log`. Show the lines; edit only with approval. |
 | ACF Pro | `wp-content/plugins/advanced-custom-fields-pro/` exists. Active state needs the user or WP-CLI (`wp plugin list` in the site shell). |
 | Figma token | `node .claude/skills/figma/scripts/figma.mjs check`. If missing: create a personal access token at figma.com > Settings > Security (scope: file content, read-only) and have the user add `FIGMA_TOKEN=...` to `.env` themselves. Never ask them to paste the token in chat. |
-| Browser automation | a browser MCP (for example Playwright) is available. If not: `claude mcp add playwright -- npx @playwright/mcp@latest`. Needed by `/pixel-check` and `/check`. |
+| Browser automation | a browser MCP (for example Playwright) is available. If not: `claude mcp add playwright -- npx @playwright/mcp@latest` (Claude Code) or `codex mcp add playwright -- npx @playwright/mcp@latest` (Codex). Needed by `/pixel-check` and `/check`. |
 | Site loads | fetch the local URL; if it fails, ask the user to start the site in LocalWP. |
 
 Never install plugins or MCP servers yourself; give the exact command.
@@ -87,11 +87,12 @@ vendor/
 .env
 blueprint/.state/run.json
 blueprint/.state/figma/
+blueprint/.state/backups/
 ```
 
 Ask whether the workflow files are committed with the theme (recommended for
-teams) or kept local. For local-only, also ignore `.claude/`, `blueprint/`,
-`CLAUDE.md`, and `AGENTS.md`.
+teams) or kept local. For local-only, also ignore `.claude/`, `.agents/`,
+`blueprint/`, `CLAUDE.md`, and `AGENTS.md`.
 
 ## Step 5 - review style and gates
 

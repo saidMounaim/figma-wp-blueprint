@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Instructions for AI coding agents working in **figma-wp-blueprint** projects.
-Claude Code reads `CLAUDE.md`, which imports this file, so there is a single
-source of truth.
+Codex reads this file directly. Claude Code reads `CLAUDE.md`, which imports it,
+so there is a single source of truth.
 
 Do not add AI attribution to commits or pull requests, including AI
 `Co-Authored-By` trailers or generated-by signatures. Preserve genuine human
@@ -28,8 +28,9 @@ It is built on the AI Blueprint workflow layer: one feature at a time, behind
 review gates, with every spec archived under `blueprint/history/`.
 
 The Git repository root is the theme folder inside the LocalWP site
-(`app/public/wp-content/themes/<theme-slug>/`). Copy these workflow files
-(`AGENTS.md`, `CLAUDE.md`, `.claude/`, `blueprint/`) into that folder, then run
+(`app/public/wp-content/themes/<theme-slug>/`). Run
+`npx figma-wp-blueprint init` in that folder to add the workflow files
+(`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `blueprint/`), then run
 `/onboard`. Exclude them from the production theme upload (see Commands).
 
 ## Proportional engineering
@@ -87,9 +88,13 @@ review pauses during `/implement`.
 ## Workflow
 
 Build one feature, fix, or rollback at a time, behind review gates. Skills live
-in `.claude/skills/<skill>/SKILL.md` and are invoked as slash commands in Claude
-Code (`/figma`, `/feature`, and so on). They are AI chat commands, not terminal
-commands.
+in `<skill>/SKILL.md` under `.claude/skills/` for Claude Code and
+`.agents/skills/` for Codex. They are AI chat commands, not terminal commands.
+
+These docs write commands the Claude Code way, such as `/figma` and `/feature`.
+In Codex, type `$figma` and `$feature` instead, and use the `$` form when telling
+the user what to run next. Codex's own `/status` and similar commands are
+unrelated.
 
 ### The Figma-to-WordPress path
 
@@ -210,6 +215,10 @@ boundaries.
   needs view access to the file.
 - **Browser automation** for `/pixel-check` and `/check`, such as the Playwright
   MCP server: `claude mcp add playwright -- npx @playwright/mcp@latest`
+  in Claude Code, or `codex mcp add playwright -- npx @playwright/mcp@latest` in
+  Codex
+- **Network access** for the Figma helper and local site checks. Codex may block
+  it in its sandbox; request approval rather than skipping the check
 - **Node.js 18+** for the Figma and activity helper scripts
 - **PHP CLI** on `PATH` for `php -l` (use LocalWP's **Open site shell** if the
   system has no PHP)
@@ -224,7 +233,7 @@ Set by `/onboard` for the real site. Defaults:
 - Verify: `find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" -print0 | xargs -0 -n1 php -l | grep -v "No syntax errors"; for f in acf-json/*.json; do php -r "json_decode(file_get_contents('$f')); exit(json_last_error() ? 1 : 0);" || echo "Invalid JSON: $f"; done`
   (passes when it prints nothing)
 - Package theme: zip the theme folder excluding `AGENTS.md`, `CLAUDE.md`,
-  `.claude/`, `blueprint/`, `.env`, and `.git/`
+  `.claude/`, `.agents/`, `blueprint/`, `.env`, and `.git/`
 
 There is no unit test runner and no build step. See the Testing section of
 `blueprint/context/coding-standards.md` for the evidence each step needs.

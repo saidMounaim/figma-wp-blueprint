@@ -1,0 +1,43 @@
+{
+  "name": "figma-wp-blueprint",
+  "version": "1.0.0",
+  "description": "Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme with ACF Pro",
+  "type": "module",
+  "bin": {
+    "figma-wp-blueprint": "bin/figma-wp-blueprint.mjs"
+  },
+  "files": [
+    "bin/",
+    ".claude/skills/",
+    "blueprint/",
+    "!blueprint/.state/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "figma",
+    "wordpress",
+    "wordpress-theme",
+    "acf",
+    "claude-code",
+    "codex",
+    "skills"
+  ],
+  "homepage": "https://saidmounaim.github.io/figma-wp-blueprint/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saidMounaim/figma-wp-blueprint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/saidMounaim/figma-wp-blueprint/issues"
+  },
+  "license": "MIT"
+}

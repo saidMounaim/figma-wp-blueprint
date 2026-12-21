@@ -40,8 +40,8 @@ or records acceptance. The numbered loop below is what those skills follow.
 
 Before planning, `/explore <topic>` investigates an idea against the actual code
 without requiring plans or writing files. `/brief` instead explains an existing
-build-plan item. Run these skills in Claude Code chat as slash commands, not as
-terminal commands.
+build-plan item. Run these skills in the agent chat, not in a terminal: as
+slash commands in Claude Code (`/feature`) or with `$` in Codex (`$feature`).
 
 After the first successful `/overview`, Blueprint offers a reviewed local commit
 for the initial workflow setup and plans before Feature 1. It shows the exact

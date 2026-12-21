@@ -22,8 +22,9 @@ step) fixes them. It never edits theme files.
 - The Figma token works (`node .claude/skills/figma/scripts/figma.mjs check`).
 - Browser automation available (for example the Playwright MCP). If none is
   available, stop and tell the user how to add it:
-  `claude mcp add playwright -- npx @playwright/mcp@latest`. Do not pass a check
-  from code reading.
+  `claude mcp add playwright -- npx @playwright/mcp@latest` in
+  Claude Code, or `codex mcp add playwright -- npx @playwright/mcp@latest` in
+  Codex. Do not pass a check from code reading.
 - The LocalWP site is running. If the URL does not load, ask the user to start
   the site in LocalWP.
 

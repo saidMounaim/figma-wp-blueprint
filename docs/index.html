@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>figma-wp-blueprint</title>
-<meta name="description" content="Claude Code skills that turn a Figma URL into a pixel-perfect custom WordPress theme: ACF Pro Flexible Content, Custom Post Types, pure CSS, vanilla JS, LocalWP.">
+<meta name="description" content="Claude Code and Codex skills that turn a Figma URL into a pixel-perfect custom WordPress theme: ACF Pro Flexible Content, Custom Post Types, pure CSS, vanilla JS, LocalWP.">
 <meta property="og:title" content="figma-wp-blueprint">
-<meta property="og:description" content="From a Figma URL to a pixel-perfect custom WordPress theme, built with Claude Code.">
+<meta property="og:description" content="From a Figma URL to a pixel-perfect custom WordPress theme, built with Claude Code or Codex.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4F91'/%3E%3Cpath d='M8 10h16M8 16h10M8 22h13' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -275,9 +275,9 @@ pre.code .f { color: #F5B97F; }
   <div class="hero">
     <div class="wrap">
       <div>
-        <p class="eyebrow">Claude Code skills for WordPress</p>
+        <p class="eyebrow">Claude Code and Codex skills for WordPress</p>
         <h1>Figma frame in.<br><span class="out">Custom WordPress theme out.</span></h1>
-        <p class="lede">Paste a Figma URL. Claude Code extracts the design tokens, builds every section as an ACF Flexible Content layout, and measures the result against Figma at each breakpoint before anything is merged.</p>
+        <p class="lede">Paste a Figma URL. Your coding agent extracts the design tokens, builds every section as an ACF Flexible Content layout, and measures the result against Figma at each breakpoint before anything is merged.</p>
         <div class="cta-row">
           <a class="btn" href="https://github.com/saidMounaim/figma-wp-blueprint">Get it on GitHub</a>
           <a class="btn btn--ghost" href="#setup">Set up a project</a>
@@ -448,8 +448,8 @@ pre.code .f { color: #F5B97F; }
     <div class="wrap">
       <div class="block__head">
         <p class="eyebrow">Skills</p>
-        <h2>Slash commands you type in Claude Code</h2>
-        <p>The skills live in <code>.claude/skills/</code> inside your theme folder. They are chat commands in Claude Code, not terminal commands.</p>
+        <h2>Commands you type in Claude Code or Codex</h2>
+        <p>Type them in the chat, not in a terminal. Claude Code uses a slash, as in <code>/figma</code>. Codex uses a dollar sign, as in <code>$figma</code>.</p>
       </div>
       <div class="skills">
         <div>
@@ -489,15 +489,14 @@ pre.code .f { color: #F5B97F; }
         </div>
         <ol class="steps">
           <li><div>Create a site in LocalWP and activate ACF Pro.<small>Turn on <code>WP_DEBUG_LOG</code> so the workflow can read PHP notices.</small></div></li>
-          <li><div>Create an empty theme folder and copy the workflow files into it.
+          <li><div>Create an empty theme folder and install the workflow files into it.
             <div class="clone">
-              <pre id="clone-cmd">git clone https://github.com/saidMounaim/figma-wp-blueprint.git
-cp -r figma-wp-blueprint/{AGENTS.md,CLAUDE.md,.claude,blueprint} \
-  "wp-content/themes/your-theme/"</pre>
+              <pre id="clone-cmd">cd "wp-content/themes/your-theme"
+npx figma-wp-blueprint init</pre>
               <button type="button" id="copy-btn" aria-label="Copy commands">Copy</button>
             </div></div></li>
           <li><div>Add your Figma token to <code>.env</code> in the theme folder.<small><code>FIGMA_TOKEN=figd_...</code> with the scope File content: Read-only. The file is git-ignored.</small></div></li>
-          <li><div>Open the theme folder in Claude Code and run <code>/onboard</code>.<small>Open the theme folder itself, not the site root.</small></div></li>
+          <li><div>Open the theme folder in Claude Code and run <code>/onboard</code>, or in Codex and run <code>$onboard</code>.<small>Open the theme folder itself, not the site root.</small></div></li>
           <li><div>Run <code>/figma</code> with your design URL.<small>Design, file, proto, and board links all work, with or without <code>?node-id=</code>.</small></div></li>
         </ol>
       </div>
@@ -506,7 +505,7 @@ cp -r figma-wp-blueprint/{AGENTS.md,CLAUDE.md,.claude,blueprint} \
         <ul class="reqs">
           <li><span>LocalWP</span><span>local WordPress 6.5+</span></li>
           <li><span>ACF Pro</span><span>Flexible Content, clone fields</span></li>
-          <li><span>Claude Code</span><span>CLI or VS Code extension</span></li>
+          <li><span>Claude Code or Codex</span><span>CLI or VS Code extension</span></li>
           <li><span>Node.js 18+</span><span>Figma helper script</span></li>
           <li><span>PHP CLI</span><span><code>php -l</code> syntax checks</span></li>
           <li><span>Git</span><span>one branch per feature</span></li>

@@ -70,10 +70,11 @@ Gather these, then summarize. Do not dump file contents.
      An invalid config is a setup blocker for mutating workflow skills because
      they must not guess which policy to follow.
 2. **Tool adapters**
-   - This workflow is Claude Code only. Confirm `.claude/skills/` exists and
+   - Claude Code uses `.claude/skills/` and Codex uses `.agents/skills/`. One
+     is enough. Confirm at least one exists and that each installed one
      contains the WordPress skills (`figma`, `wp-theme`, `section`, `acf`, `cpt`,
      `pixel-check`, `seo-check`) plus the core loop skills.
-   - Confirm `.claude/skills/doctor/scripts/run-state.mjs` exists. A missing
+   - Confirm `doctor/scripts/run-state.mjs` exists in each. A missing
      helper means tracked commands cannot record activity.
    - If `coding-standards.md` still contains `<theme-slug>`, flag that
      `/onboard` has not finished.
@@ -217,8 +218,8 @@ steps, in order. Keep it short and practical.
 
 Choose the repair order in this priority:
 
-- Required workflow files missing -> copy the figma-wp-blueprint files into the
-  theme folder again.
+- Required workflow files missing -> run `npx figma-wp-blueprint init` in
+  the theme folder; it never overwrites existing files.
 - Onboarding placeholders (`<theme-slug>`, `<prefix>_`) still in
   `coding-standards.md` -> run `/onboard`.
 - Figma token missing or invalid (`figma.mjs check`) or browser automation
@@ -229,9 +230,10 @@ Choose the repair order in this priority:
 - Invalid `blueprint/config.json` -> fix the named key or value, then rerun
   `/doctor`. Do not mutate project work while configuration is ambiguous.
 - No git repo -> initialize git before using the build loop.
-- No `.claude/skills/` -> copy the figma-wp-blueprint `.claude/` folder back in.
-- Installed adapter is missing `doctor/scripts/run-state.mjs` -> update
-  Blueprint before relying on dashboard activity.
+- No skills folder for the tool in use -> run `npx figma-wp-blueprint init` with
+  `--claude` or `--codex`.
+- Installed adapter is missing `doctor/scripts/run-state.mjs` -> run
+  `npx figma-wp-blueprint@latest update` before relying on dashboard activity.
 - Claude uses legacy direct context imports -> remove the exact direct imports
   for `project-overview.md`, `current-feature.md`, `coding-standards.md`, and
   `ai-interaction.md` that are present in `CLAUDE.md`, then rerun `/doctor`. The
