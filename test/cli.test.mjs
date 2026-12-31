@@ -147,7 +147,7 @@ test("skills only reference files and commands that exist", () => {
       const child = `${dir}/${entry.name}`;
       return entry.isDirectory() ? files(child) : [child];
     });
-  const docs = [...files(".claude/skills"), ...files("blueprint"), "AGENTS.md", "README.md", "docs/index.html"]
+  const docs = [...files(".claude/skills"), ...files("blueprint"), "AGENTS.md", "README.md", "docs/index.html", "docs/guide/index.html"]
     .filter((file) => /\.(md|html)$/.test(file) && !file.startsWith("blueprint/.state/"));
   const retired = /(?<![\w.-])[/$](?:doctor|overview|brief|explore|debug|rollback)(?![\w/-])/;
   for (const file of docs) {
