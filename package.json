@@ -33,7 +33,7 @@
     "codex",
     "skills"
   ],
-  "homepage": "https://saidmounaim.github.io/figma-wp-blueprint/",
+  "homepage": "https://figma-wp-blueprint.vercel.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/saidMounaim/figma-wp-blueprint.git"

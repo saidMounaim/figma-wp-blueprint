@@ -15,7 +15,7 @@ ACF Pro, Secure Custom Fields, or no plugin · Pure CSS or Tailwind CSS · Custo
 ![Codex](https://img.shields.io/badge/Codex-skills-000000)
 [![npm](https://img.shields.io/npm/v/figma-wp-blueprint)](https://www.npmjs.com/package/figma-wp-blueprint)
 
-[Website](https://saidmounaim.github.io/figma-wp-blueprint/) ·
+[Website](https://figma-wp-blueprint.vercel.app/) ·
 [Set up a project](#part-1---set-up-a-new-project) ·
 [Commands](#commands) ·
 [Troubleshooting](#troubleshooting)
